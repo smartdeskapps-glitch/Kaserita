@@ -1,6 +1,7 @@
 # Fase 0 — Medir en un teléfono real y preparar la red de seguridad
 
-- **Status**: TODO
+- **Status**: PARCIAL — parte automática hecha el 2026-11-30 (Pasos B y D); **falta el Paso A en un teléfono real**.
+  Resultados y decisión provisional (PARAR) en [mediciones.md](mediciones.md).
 - **Commit base**: 1a96c78
 - **Puerta**: ninguna; es siempre la primera fase.
 - **Riesgo**: nulo (no cambia código del producto).
@@ -51,9 +52,17 @@ window.__resumen = () => {
 
 ## Paso B — Proxy en el ordenador (si no hay teléfono a mano)
 
-En **Chrome normal** (no en el panel integrado de la herramienta, que pinta a ≈ 2 cuadros por segundo):
-DevTools → Performance → engranaje → **CPU: 6× slowdown**; pega el mismo código y repite los bloques.
-Es una aproximación, no sustituye al teléfono.
+**Automatizado y probado** (requiere el Paso D.1, Playwright): `npm run build` y después
+
+```bash
+NODE_PATH=$HOME/.herramientas-kaserita/node_modules node scripts/medir-interaccion.cjs dist --cpu=6 --rep=24
+```
+
+Abre el POS en "Bodega Demo", frena la CPU 6× y mide el tiempo del manejador (JS + render de React) del buscador, de
+tocar productos (también por kilo y con carrito de 21 líneas), del menú, del cobro y de escribir en tres modales.
+Usa `--cpu=1` para la referencia sin freno. Es una aproximación, **no sustituye al teléfono** (ver los límites en
+[mediciones.md](mediciones.md)). Alternativa manual: en Chrome normal (no en el panel integrado de la herramienta,
+que pinta a ≈ 2 cuadros por segundo), DevTools → Performance → CPU: 6× slowdown, con el código del Paso A.
 
 ## Paso C — Qué se redibuja (solo si el Paso A sale amarillo o rojo)
 
@@ -70,10 +79,12 @@ Es una aproximación, no sustituye al teléfono.
 1. **Instalar Playwright** (hoy no está en el repo; los scripts lo necesitan). Dos opciones:
    - Opción A (cambia `package.json`): `npm i -D playwright && npx playwright install chromium`
      (descarga ≈ 150 MB de Chromium; en Vercel `npm ci` instalaría el paquete pero no el navegador).
-   - Opción B (no toca el repo): `npm i --prefix ~/.herramientas-kaserita playwright && NODE_PATH=~/.herramientas-kaserita/node_modules npx playwright install chromium`
+   - Opción B (no toca el repo; **es la que se usó**): `npm i --prefix ~/.herramientas-kaserita playwright && ~/.herramientas-kaserita/node_modules/.bin/playwright install chromium`
      y ejecutar los scripts con `NODE_PATH=~/.herramientas-kaserita/node_modules`.
-2. Con el código **sin cambios**: `npm run build && cp -R dist /tmp/dist-antes && node scripts/humo-pos.cjs`.
+     (Ocupa ≈ 616 MB en `~/Library/Caches/ms-playwright`.)
+2. Con el código **sin cambios**: `npm run build && cp -R dist /tmp/dist-antes && NODE_PATH=~/.herramientas-kaserita/node_modules node scripts/humo-pos.cjs`.
    Debe terminar sin ningún "FALLA". Si ya falla en el estado actual, **parar** y arreglar eso primero.
+   (El 2026-11-30 fallaba por selectores desactualizados; ya está corregido: 17 pasos `ok`, 0 errores.)
 3. Guardar `/tmp/dist-antes` para `node scripts/comparar-render.cjs /tmp/dist-antes dist` después de cada commit.
 4. Lista de comprobación manual (lo que los scripts no cubren): abrir turno; añadir producto normal, por kg
    (balanza), pack y combo; aplicar descuento; cobrar en efectivo, mixto y con Yape/Plin; ticket e impresión;

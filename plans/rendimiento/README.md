@@ -1,7 +1,8 @@
 # Plan de rendimiento de `main.jsx` — por partes
 
 - **Commit base**: `1a96c78`
-- **Estado**: PROPUESTA — ninguna fase ejecutada. Este plan solo documenta; no cambia código.
+- **Estado**: Fase 0 PARCIAL (2026-11-30): la parte automática está hecha y dice **PARAR** (todas las medianas ≤ 35 ms con la
+  CPU 6× más lenta; ver [mediciones.md](mediciones.md)). Falta confirmarlo en un teléfono real. Fases 1 y 2: no ejecutadas.
 - **Idea central**: cada fase tiene una **puerta**. Solo se ejecuta si la medición la justifica. "No hacer
   nada" es un resultado válido de este plan.
 
@@ -67,7 +68,11 @@
   refactor puro todo debe salir **IGUAL**.
 - `scripts/analizar-estado.cjs`: lista los `useState` de `main.jsx` y a qué archivos pertenece cada uno (agrupa los
   "racimos"). Sirve para elegir qué aislar en la Fase 2.
-- Los scripts de humo y de comparación **requieren Playwright con Chromium, que no está instalado** (ver Fase 0).
+- `scripts/medir-interaccion.cjs`: mide el tiempo del manejador de las interacciones frecuentes, con la CPU frenada si se quiere
+  (`--cpu=6`). Es la herramienta de la Fase 0 (ver [mediciones.md](mediciones.md)).
+- Los scripts de humo, de comparación y de medición **requieren Playwright con Chromium**. Está instalado **fuera del repo**, en
+  `~/.herramientas-kaserita` (se ejecutan con `NODE_PATH=$HOME/.herramientas-kaserita/node_modules`); ver Fase 0, Paso D.
+  `humo-pos.cjs` se actualizó el 2026-11-30: estaba desfasado respecto a la interfaz y fallaba.
 
 ## Qué NO hacer
 

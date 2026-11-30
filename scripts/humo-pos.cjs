@@ -16,7 +16,7 @@ const srv=http.createServer((q,r)=>{let u=q.url.split('?')[0];if(u==='/pos')u='/
   localStorage.setItem('sb-hzmrsbeamtbloudmxjrp-auth-token',JSON.stringify({access_token:'x',token_type:'bearer',refresh_token:'r',expires_in:3600,expires_at:Math.floor(Date.now()/1000)+3600,user:{id:'u1',aud:'authenticated',role:'authenticated'}}));
   localStorage.setItem('kz_sesion_ultima',JSON.stringify({usuario:{id:'us1',auth_id:'u1',bodega_id:DEMO,nombre:'Dueño Demo',rol:'dueno',activo:true},bodega:{id:DEMO,nombre:'Bodega Demo',activa:true,slug:'bodega-demo',delivery_permitido:true}}));});
  await p.goto('http://localhost:4210/pos');await p.waitForSelector('input[placeholder*="scanea"]',{timeout:90000});await p.waitForTimeout(1200);
- const pasos=[];const capas=()=>p.evaluate(()=>[...document.querySelectorAll('div')].filter(d=>getComputedStyle(d).position==='fixed'&&d.offsetWidth>300&&d.offsetHeight>300).length);
+ const pasos=[];const capas=()=>p.evaluate(()=>[...document.querySelectorAll('div')].filter(d=>getComputedStyle(d).position==='fixed'&&d.offsetWidth>300&&d.offsetHeight>300).length+document.querySelectorAll('.pestana-entra').length);
  const paso=async(nombre,fn)=>{const antes=errs.length;const c0=await capas();try{await fn();await p.waitForTimeout(700);const c1=await capas();if(nombre.startsWith('menú')&&c1<=c0)errs.push(nombre+': no se abrió ninguna ventana');}catch(e){errs.push(nombre+': '+e.message.split('\n')[0]);}
    pasos.push((errs.length>antes?'FALLA ':'ok    ')+nombre);await p.keyboard.press('Escape').catch(()=>{});await p.waitForTimeout(250);await p.keyboard.press('Escape').catch(()=>{});await p.waitForTimeout(250);};
  // Catálogo y carrito
@@ -26,15 +26,15 @@ const srv=http.createServer((q,r)=>{let u=q.url.split('?')[0];if(u==='/pos')u='/
  const texto=async()=>(await p.locator('body').innerText()).replace(/\s+/g,' ');
  await paso('agregar cajero y abrir turno',async()=>{await p.getByRole('button',{name:/Abrir Turno/}).first().click();await p.waitForTimeout(600);
    await p.getByText('Agregar a alguien que no está en la lista').click();await p.waitForTimeout(400);const ins=p.locator('input:visible');
-   await ins.nth(1).fill('Cajera Prueba');await ins.nth(2).fill('12345678');await p.getByRole('button',{name:'Agregar',exact:true}).click();await p.waitForTimeout(600);
+   await ins.nth(0).fill('Cajera Prueba');await ins.nth(1).fill('12345678');await p.getByRole('button',{name:'Agregar',exact:true}).click();await p.waitForTimeout(600);
    await p.keyboard.press('Escape');await p.waitForTimeout(400);await p.getByRole('button',{name:/Abrir Turno/}).first().click();await p.waitForTimeout(600);
-   await p.getByText('Cajera Prueba').first().click();await p.getByRole('button',{name:'Abrir turno',exact:true}).last().click();await p.waitForTimeout(1000);
-   if(!/Turno abierto/.test(await texto()))throw new Error('no se abrió el turno');});
+   await p.getByRole('button',{name:/Cajera Prueba/}).first().click();await p.getByRole('button',{name:'Abrir turno',exact:true}).last().click();await p.waitForTimeout(1000);
+   if(!/Turno abierto/i.test(await texto()))throw new Error('no se abrió el turno');});
  await paso('venta en efectivo',async()=>{await p.getByRole('button',{name:'Cobrar',exact:true}).click();await p.waitForTimeout(600);
    await p.getByRole('button',{name:'Exacto',exact:true}).click();await p.getByRole('button',{name:/Cobrar e imprimir boleta/}).click();await p.waitForTimeout(2000);
    if(!/Venta exitosa/.test(await texto()))throw new Error('no salió la venta exitosa');
    await p.getByRole('button',{name:/Nueva venta/i}).first().click();await p.waitForTimeout(500);});
- const abrir=async(texto)=>{await p.locator('button[aria-label="Más opciones"]').first().dispatchEvent('click');await p.waitForTimeout(300);
+ const abrir=async(texto)=>{await p.locator('button[aria-label="Menú"]').first().dispatchEvent('click');await p.waitForTimeout(300);
    const inp=p.locator('input[placeholder="Buscar una opción..."]').first();await inp.fill(texto);await p.waitForTimeout(150);await inp.press('Enter');};
  for(const op of ['Fiados','Historial','Toma de Inventario','Registrar merma','Dashboard de Ventas','Cuentas por Pagar','Cajeros y Empleados','Registro de actividad','Mi Link de Pedidos','Registrar Productos','Entrada de Mercadería','Combos','Cerrar Caja'])
    await paso('menú: '+op,()=>abrir(op));
