@@ -6,16 +6,16 @@ import { dinero } from '../lib/dinero.js';
 import { iniciales as inicialesDe } from '../lib/nombres.js';
 import { etiquetaCuandoTurno } from '../pos/utilidades.js';
 import { ContadorEfectivo } from '../pos/componentes.jsx';
-import { PIN_MIN_DUENO, PIN_MAX } from '../PanelAdminCompartido.jsx';
+import { PIN_MAX } from '../PanelAdminCompartido.jsx';
 import { antiguedadTurno } from '../lib/turnos.js';
 
 export default function VentanasTurno({
   abrirCajaNueva, abrirGestionCajeros, avisoTurnoViejo, cajasAbiertasAviso, cajeroPendientePin,
   cajeroSeleccionado, cambiarConteo, confirmarPinCajero, conteoAbierto, conteoEfectivo,
-  crearPinAdmin, elegirCajeroTurno, esAdmin, formCrearPin, guardandoCrearPin,
-  guardarCrearPinAdmin, handleAbrirTurno, listaCajeros, modalTurno, montoApertura,
+  elegirCajeroTurno, esAdmin,
+  handleAbrirTurno, listaCajeros, modalTurno, montoApertura,
   pinConfirmarCajero, retomarTurnoViejo, setCajeroPendientePin, setCierreAlRetomar,
-  setConteoAbierto, setConteoEfectivo, setCrearPinAdmin, setFormCrearPin, setModalTurno,
+  setConteoAbierto, setConteoEfectivo, setModalTurno,
   setMontoApertura, setMostrarFormNuevoCajero, setPinConfirmarCajero, ultimoCierre,
   unirseACaja, verificandoPinCajero
 }) {
@@ -110,48 +110,6 @@ export default function VentanasTurno({
           no es quien inició sesión -- sin esto, elegir ese nombre en el
           selector de arriba desbloquearía el panel completo sin pedir
           nada. */}
-      {crearPinAdmin && (
-        <div className="fixed inset-0 bg-stone-900/30 backdrop-blur-sm flex items-center justify-center z-[60] p-4">
-          <div className="bg-gradient-to-br from-[#eef1fb] via-[#f8f9fd] to-[#f4f5fa] border border-white/80 rounded-[28px] max-w-xs w-full p-5 shadow-2xl space-y-3">
-            <h3 className="text-sm font-bold text-stone-900 flex items-center gap-2">
-              <i className="fa-solid fa-key text-orange-600"></i> Crea tu PIN de administrador
-            </h3>
-            <p className="text-xs text-stone-600">
-              Protege el Dashboard, los precios, los cajeros y demás funciones de administración cuando otras personas usan la caja.
-              No es tu contraseña: sigues entrando con Google. Usa {PIN_MIN_DUENO} caracteres o más.
-            </p>
-            {[['nuevo', 'PIN nuevo'], ['repetir', 'Repite el PIN']].map(([campo, etiqueta]) => (
-              <input
-                key={campo}
-                type="password"
-                maxLength={PIN_MAX}
-                autoComplete="off"
-                value={formCrearPin[campo]}
-                onChange={(e) => setFormCrearPin((f) => ({ ...f, [campo]: e.target.value }))}
-                onKeyDown={(e) => { if (e.key === 'Enter') guardarCrearPinAdmin(); }}
-                placeholder={etiqueta}
-                className="w-full bg-white border border-stone-200 rounded-xl px-3 py-2.5 text-sm text-stone-900 focus:outline-none focus:ring-2 focus:ring-[#c5bcff]"
-              />
-            ))}
-            <div className="flex gap-2">
-              <button
-                onClick={() => { setCrearPinAdmin(null); setFormCrearPin({ nuevo: '', repetir: '' }); }}
-                className="flex-1 py-2 bg-white/70 text-stone-600 text-xs font-semibold rounded-full shadow-sm"
-              >
-                Cancelar
-              </button>
-              <button
-                onClick={guardarCrearPinAdmin}
-                disabled={guardandoCrearPin || !formCrearPin.nuevo.trim()}
-                className="flex-1 py-2 bg-[#5b4bd6] hover:bg-[#473bb5] disabled:opacity-60 text-white font-bold text-xs rounded-full shadow"
-              >
-                {guardandoCrearPin ? 'Guardando...' : 'Crear PIN'}
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
-
       {cajeroPendientePin && (
         <div className="fixed inset-0 bg-stone-900/30 backdrop-blur-sm flex items-center justify-center z-[60] p-4">
           <div className="bg-gradient-to-br from-[#eef1fb] via-[#f8f9fd] to-[#f4f5fa] border border-white/80 rounded-[28px] max-w-xs w-full p-5 shadow-2xl space-y-3">

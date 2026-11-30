@@ -12,11 +12,11 @@ export default function MenuMas({
   abrirAgenda, abrirAuditoria, abrirCierreCaja, abrirComisiones, abrirCuentasPorPagar,
   abrirDashboard, abrirDesdeMenu, abrirEntradaMercaderia, abrirGestionCajeros,
   abrirHistorialDelDia, abrirModalCombos, abrirModalDelivery, abrirModuloCobroDeudas,
-  abrirInventarioValorizado, abrirTomaInventario, busquedaMenu, cajeroSeleccionado, cerrarSesion, elevado, esAdmin,
-  esBarberia, esCajeroDelUsuarioActivo, esModoDemo, indiceMenu, listaCajeros, menuEscritorio,
-  menuMas, productos, rolActivo, rolesEnServidor, sbClient, setBusquedaMenu,
-  setCajeroPendientePin, setIndiceMenu, setMenuMas, setModalInventarioInicial, setModalMerma,
-  setModalPinCajero, setModalTurno, setNuevoPinCajero, setPinConfirmarCajero, soltarAdmin,
+  abrirInventarioValorizado, abrirTomaInventario, busquedaMenu, cajeroSeleccionado, cerrarSesion, esAdmin,
+  esBarberia, esModoDemo, indiceMenu, menuEscritorio,
+  menuMas, productos, sbClient, setBusquedaMenu,
+  setIndiceMenu, setMenuMas, setModalInventarioInicial, setModalMerma,
+  setModalTurno,
   turnoActivo, bodegaNombre, usuarioActivo, setModalGastos
 }) {
   // Referencias de la hoja del celular: el arrastre para cerrar mueve la hoja y atenúa el velo directamente.
@@ -91,23 +91,6 @@ export default function MenuMas({
                 else window.open('/manual', '_blank');
               });
             }
-          },
-          // Administración protegida por PIN en el servidor.
-          (!esModoDemo && rolesEnServidor && (rolActivo === 'dueno' || rolActivo === 'administrador')) && (
-            elevado
-              ? { grupo: 'Cuenta', etiqueta: 'Bloquear administración', icono: 'fa-lock', trazo: 'candado', accion: soltarAdmin }
-              : {
-                  grupo: 'Cuenta', etiqueta: 'Desbloquear administración', icono: 'fa-lock-open', trazo: 'candadoAbierto', tono: 'amber',
-                  insignia: 'PIN',
-                  accion: () => {
-                    const c = cajeroSeleccionado || listaCajeros.find(esCajeroDelUsuarioActivo);
-                    if (c) { setPinConfirmarCajero(''); setCajeroPendientePin(c); }
-                  }
-                }
-          ),
-          (!esModoDemo && rolesEnServidor && elevado && rolActivo === 'dueno' && cajeroSeleccionado) && {
-            grupo: 'Cuenta', etiqueta: 'Cambiar mi PIN de administrador', icono: 'fa-key', trazo: 'llave',
-            accion: () => { setNuevoPinCajero(''); setModalPinCajero(cajeroSeleccionado); }
           },
           { grupo: 'Cuenta', etiqueta: 'Cerrar Sesión', icono: 'fa-right-from-bracket', trazo: 'salir', tono: 'rose', accion: cerrarSesion },
         ].filter(Boolean);

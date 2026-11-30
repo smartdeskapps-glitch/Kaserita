@@ -267,18 +267,11 @@ import PantallaAdmin from './pantallas/PantallaAdmin.jsx';
       );
       const [listaCajeros, setListaCajeros] = useState([]);
       const [cajeroSeleccionado, setCajeroSeleccionado] = useState(null);
-      // Administración desbloqueada EN EL SERVIDOR para esta sesión (ver
-      // autorizacion_por_rol.sql): se consigue con el PIN del perfil Dueño o
-      // Administrador. Sin eso, la base rechaza las escrituras de administración.
-      // rolesEnServidor = false mientras esa migración no esté ejecutada (se
-      // comporta como antes para no dejar la app sin administración).
-      const [elevado, setElevado] = useState(false);
-      const [rolesEnServidor, setRolesEnServidor] = useState(true);
       // El "rol activo" es el de quien está atendiendo la caja en este momento
       // (el cajero elegido al abrir turno), no necesariamente el de quien inició
       // sesión en el dispositivo -- para dar permisos según quién opera la caja.
       const rolActivo = (cajeroSeleccionado?.rol || usuarioActivo?.rol || 'cajero').toLowerCase();
-      const esAdmin = (rolActivo === 'dueno' || rolActivo === 'administrador') && (elevado || esModoDemo || !rolesEnServidor);
+      const esAdmin = rolActivo === 'dueno' || rolActivo === 'administrador';
       // Cuenta de barbería (bodegas.tipo_negocio, ver tipo_negocio_barberia.sql):
       // mismos módulos de caja, pero sin los de mercadería y con "Barberos" en
       // vez de "Cajeros y Empleados". Cualquier otro valor (o la columna aún
@@ -410,10 +403,6 @@ import PantallaAdmin from './pantallas/PantallaAdmin.jsx';
       // sesión, se le pide su PIN antes de aplicar el cambio -- si no, ese
       // selector le daría acceso completo a cualquiera con solo tocarlo.
       const [cajeroPendientePin, setCajeroPendientePin] = useState(null);
-      // El dueño crea su PIN de administrador la primera vez (no es el de ingreso: se entra con Google).
-      const [crearPinAdmin, setCrearPinAdmin] = useState(null);
-      const [formCrearPin, setFormCrearPin] = useState({ nuevo: '', repetir: '' });
-      const [guardandoCrearPin, setGuardandoCrearPin] = useState(false);
       const [pinConfirmarCajero, setPinConfirmarCajero] = useState('');
       const [verificandoPinCajero, setVerificandoPinCajero] = useState(false);
 
@@ -1065,10 +1054,6 @@ import PantallaAdmin from './pantallas/PantallaAdmin.jsx';
 
       const cerrarSesion = async () => {
         cerrandoSesionRef.current = true;
-        if (sbClient && !esModoDemo && rolesEnServidor) {
-          try { await sbClient.rpc('bajar_admin'); } catch (err) { /* ya se cae con la sesión */ }
-        }
-        setElevado(false);
         // Antes de salir (aún con sesión): este celular deja de recibir los avisos de pedidos de la bodega.
         if (sbClient && !esModoDemo) await quitarAvisosDispositivo(sbClient);
         if (sbClient) {
@@ -1332,20 +1317,20 @@ import PantallaAdmin from './pantallas/PantallaAdmin.jsx';
         abrirAgenda, abrirComisiones, abrirGestionCajeros, abrirHorarioBarbero,
         ajustarDuracionCita, alternarActivoCajero, cambiarDiaHorario, cargarAgenda,
         cargarComisiones, confirmarPinCajero, copiarHorarioADias, elegirCajeroTurno,
-        eliminarCajero, guardarComisionBarbero, guardarCrearPinAdmin, guardarHorarioBarbero,
-        guardarPinCajero, registrarNuevoCajeroCompleto, soltarAdmin
+        eliminarCajero, guardarComisionBarbero, guardarHorarioBarbero,
+        guardarPinCajero, registrarNuevoCajeroCompleto
       } = useCajeros({
-        bodegaId, cajeroPendientePin, cajeroSeleccionado, cargarCajeros, crearPinAdmin, elevado,
-        esBarberia, esCajeroDelUsuarioActivo, esModoDemo, fechaAgenda, formCrearPin,
+        bodegaId, cajeroPendientePin, cajeroSeleccionado, cargarCajeros,
+        esBarberia, esCajeroDelUsuarioActivo, esModoDemo, fechaAgenda,
         formNuevoCajero, listaCajeros, modalHorario, modalPinCajero, notificar, nuevoPinCajero,
-        pedirConfirmacion, periodoComisiones, pinConfirmarCajero, rolActivo, rolesEnServidor,
-        sbClient, sesion, setBarberosConHorario, setCajeroPendientePin, setCajeroSeleccionado,
+        pedirConfirmacion, periodoComisiones, pinConfirmarCajero,
+        sbClient, setBarberosConHorario, setCajeroPendientePin, setCajeroSeleccionado,
         setCajerosGestion, setCargandoAgenda, setCargandoCajerosGestion, setCargandoComisiones,
-        setCitasAgenda, setCrearPinAdmin, setElevado, setFechaAgenda, setFilasComisiones,
-        setFormCrearPin, setFormNuevoCajero, setGuardandoCrearPin, setGuardandoHorario,
+        setCitasAgenda, setFechaAgenda, setFilasComisiones,
+        setFormNuevoCajero, setGuardandoHorario,
         setGuardandoNuevoCajero, setGuardandoPinCajero, setListaCajeros, setModalAgenda,
         setModalComisiones, setModalGestionCajeros, setModalHorario, setModalPinCajero,
-        setMostrarFormNuevoCajero, setNuevoPinCajero, setPinConfirmarCajero, setRolesEnServidor,
+        setMostrarFormNuevoCajero, setNuevoPinCajero, setPinConfirmarCajero,
         setVerificandoPinCajero
       });
 
@@ -1745,11 +1730,11 @@ import PantallaAdmin from './pantallas/PantallaAdmin.jsx';
             abrirAgenda, abrirAuditoria, abrirCierreCaja, abrirComisiones, abrirCuentasPorPagar,
             abrirDashboard, abrirDesdeMenu, abrirEntradaMercaderia, abrirGestionCajeros,
             abrirHistorialDelDia, abrirModalCombos, abrirModalDelivery, abrirModuloCobroDeudas,
-            abrirInventarioValorizado, abrirTomaInventario, busquedaMenu, cajeroSeleccionado, cerrarSesion, elevado, esAdmin,
-            esBarberia, esCajeroDelUsuarioActivo, esModoDemo, indiceMenu, listaCajeros, menuEscritorio,
-            menuMas, productos, rolActivo, rolesEnServidor, sbClient, setBusquedaMenu,
-            setCajeroPendientePin, setIndiceMenu, setMenuMas, setModalInventarioInicial, setModalMerma,
-            setModalPinCajero, setModalTurno, setNuevoPinCajero, setPinConfirmarCajero, soltarAdmin,
+            abrirInventarioValorizado, abrirTomaInventario, busquedaMenu, cajeroSeleccionado, cerrarSesion, esAdmin,
+            esBarberia, esModoDemo, indiceMenu, menuEscritorio,
+            menuMas, productos, sbClient, setBusquedaMenu,
+            setIndiceMenu, setMenuMas, setModalInventarioInicial, setModalMerma,
+            setModalTurno,
             turnoActivo, bodegaNombre, usuarioActivo, setModalGastos
           }} />
 
@@ -1887,10 +1872,10 @@ import PantallaAdmin from './pantallas/PantallaAdmin.jsx';
           <VentanasTurno {...{
             abrirCajaNueva, abrirGestionCajeros, avisoTurnoViejo, cajasAbiertasAviso, cajeroPendientePin,
             cajeroSeleccionado, cambiarConteo, confirmarPinCajero, conteoAbierto, conteoEfectivo,
-            crearPinAdmin, elegirCajeroTurno, esAdmin, formCrearPin, guardandoCrearPin,
-            guardarCrearPinAdmin, handleAbrirTurno, listaCajeros, modalTurno, montoApertura,
+            elegirCajeroTurno, esAdmin,
+            handleAbrirTurno, listaCajeros, modalTurno, montoApertura,
             pinConfirmarCajero, retomarTurnoViejo, setCajeroPendientePin, setCierreAlRetomar,
-            setConteoAbierto, setConteoEfectivo, setCrearPinAdmin, setFormCrearPin, setModalTurno,
+            setConteoAbierto, setConteoEfectivo, setModalTurno,
             setMontoApertura, setMostrarFormNuevoCajero, setPinConfirmarCajero, ultimoCierre,
             unirseACaja, verificandoPinCajero
           }} />

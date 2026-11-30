@@ -51,10 +51,9 @@ Los cambios de base de datos son archivos `.sql` en la raíz que se ejecutan **a
 **Orden de los scripts de seguridad** (cada uno se puede repetir sin problema; correrlos en el SQL Editor de Kaserita después de publicar la app):
 
 1. `quitar_acceso_dni_pin.sql`: borra el acceso viejo DNI+PIN (cuentas `bodega_…@kaserita.app`, funciones, tabla y columna `pin_acceso`).
-2. `autorizacion_por_rol.sql`: roles en el servidor (PIN de Dueño/Administrador para la administración).
-3. `slug_delivery_validado.sql`: valida el link de pedidos (largo, reservados, único) y exige administración desbloqueada.
-4. `auditoria_ampliar.sql`: registro de actividad más completo y sin errores silenciosos.
-5. `limites_y_retencion.sql`: tope por IP a errores y analítica, Libro de Reclamaciones sin tope global, y borrado automático de datos viejos (pg_cron).
+2. `slug_delivery_validado.sql`: valida el link de pedidos (largo, reservados, único).
+3. `auditoria_ampliar.sql`: registro de actividad más completo y sin errores silenciosos.
+4. `limites_y_retencion.sql`: tope por IP a errores y analítica, Libro de Reclamaciones sin tope global, y borrado automático de datos viejos (pg_cron).
 
 | Archivo | Para qué |
 |---|---|
@@ -68,7 +67,7 @@ Los cambios de base de datos son archivos `.sql` en la raíz que se ejecutan **a
 ## Acceso y roles
 
 - Los dueños entran **solo con Google**. El superadmin entra con correo y contraseña desde el login del POS.
-- La administración (Dashboard, precios y costos, cajeros, proveedores, compras, combos, anular ventas, Mi Link) está protegida **en el servidor**: hay que desbloquearla con el PIN del perfil Dueño o Administrador (`autorizacion_por_rol.sql`). El dueño crea su PIN la primera vez justo después de iniciar sesión con Google. Si lo olvida, el superadmin usa «Restablecer PIN de administrador» en el panel.
+- La base de datos separa a los negocios por bodega (políticas RLS con `mi_bodega_id()`), pero **no distingue roles dentro de una bodega**. Los perfiles Dueño y Administrador se controlan en la pantalla del POS: el dueño entra con su sesión de Google, y otro perfil Administrador pide el PIN del cajero (`verificar_pin_cajero`) al elegirlo al abrir turno. No hay elevación de roles en el servidor.
 - En Supabase → Authentication → Providers → Email, dejar activado **Confirm email**.
 - Las librerías pesadas (Excel, PDF, lector de códigos, QR, confeti) van empaquetadas con la app y se bajan solo al usarlas; la CSP (`vercel.json`) ya no permite scripts de ningún CDN.
 

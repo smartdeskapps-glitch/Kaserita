@@ -14,8 +14,7 @@
 -- y el costo nuevo de cada producto, o no se guarda nada.
 --
 -- Seguridad: SECURITY INVOKER. Corre con los permisos de quien llama: aplican
--- las políticas RLS por bodega y, si ya se ejecutó autorizacion_por_rol.sql,
--- los triggers que exigen la administración desbloqueada (compras y costos).
+-- las políticas RLS por bodega.
 -- La bodega la pone el servidor (mi_bodega_id), no el navegador.
 --
 -- Parámetros:

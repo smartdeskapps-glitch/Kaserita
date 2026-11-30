@@ -401,17 +401,11 @@ const RUBROS_NEGOCIO = [
       };
 
       // ==========================================
-      // EDITAR TELÉFONO y RESTABLECER EL PIN DE ADMINISTRADOR DEL DUEÑO.
-      // El dueño entra con Google (no tiene contraseña en Kaserita); su PIN de
-      // administrador protege la administración del POS (ver
-      // autorizacion_por_rol.sql). Si lo olvida, acá se borra y él crea uno
-      // nuevo justo después de volver a iniciar sesión con Google.
+      // EDITAR TELÉFONO DEL DUEÑO.
       // ==========================================
       const [modalEditarBodega, setModalEditarBodega] = useState(null);
       const [telefonoEditar, setTelefonoEditar] = useState('');
       const [guardandoEditarBodega, setGuardandoEditarBodega] = useState(false);
-      const [modalResetearPin, setModalResetearPin] = useState(null);
-      const [reseteandoPin, setReseteandoPin] = useState(false);
 
       const guardarTelefonoBodega = async (e) => {
         e.preventDefault();
@@ -429,22 +423,6 @@ const RUBROS_NEGOCIO = [
           notificar(`No se pudo actualizar: ${err.message}`, 'error');
         } finally {
           setGuardandoEditarBodega(false);
-        }
-      };
-
-      const resetearPinConfirmado = async () => {
-        if (!modalResetearPin) return;
-        setReseteandoPin(true);
-        try {
-          const { error } = await sbClient.rpc('admin_quitar_pin_dueno', { p_bodega_id: modalResetearPin.id });
-          if (error) throw error;
-          notificar('PIN restablecido. El dueño debe cerrar sesión, entrar de nuevo con Google y crear su PIN nuevo.', 'success');
-          setModalResetearPin(null);
-          cargarBodegas();
-        } catch (err) {
-          notificar(`No se pudo restablecer el PIN: ${err.message}`, 'error');
-        } finally {
-          setReseteandoPin(false);
         }
       };
 
@@ -1286,7 +1264,6 @@ const RUBROS_NEGOCIO = [
                                         null,
                                         [generandoBackupId === b.id ? 'Generando backup...' : 'Backup', 'fa-download text-sky-600', () => descargarBackupBodega(b)],
                                         ...(b.dueno ? [['Editar teléfono', 'fa-pen', () => { setModalEditarBodega(b); setTelefonoEditar(b.dueno.telefono || ''); }]] : []),
-                                        ...(b.dueno ? [['Restablecer PIN de administrador', 'fa-key text-violet-600', () => setModalResetearPin(b)]] : []),
                                         null,
                                         ['Eliminar tienda', 'fa-trash text-rose-600', () => { setModalEliminarBodega(b); setTextoConfirmarEliminar(''); setConservarHistorialEliminar(true); setMotivoEliminar(''); }]
                                       ].map((it, i) => it === null ? (
@@ -2057,36 +2034,6 @@ const RUBROS_NEGOCIO = [
                   </button>
                 </div>
               </form>
-            </div>
-          )}
-
-          {modalResetearPin && (
-            <div className="fixed inset-0 bg-stone-900/30 backdrop-blur-sm flex items-center justify-center z-50 p-4">
-              <div className="bg-gradient-to-br from-[#eef1fb] via-[#f8f9fd] to-[#f4f5fa] border border-white/80 rounded-[28px] max-w-sm w-full p-5 shadow-2xl space-y-4">
-                <div className="flex items-center gap-2 text-amber-600">
-                  <i className="fa-solid fa-key text-lg"></i>
-                  <h3 className="text-sm font-bold">Restablecer PIN de administrador -- {modalResetearPin.nombre}</h3>
-                </div>
-                <p className="text-xs text-stone-600 leading-relaxed">
-                  Se borra el PIN de administrador de {modalResetearPin.dueno?.nombre} y se bloquea la administración en todos sus equipos.
-                  Para crear uno nuevo debe cerrar sesión, volver a entrar con Google y seguir el aviso. Sus datos no se tocan.
-                </p>
-                <div className="flex gap-2">
-                  <button
-                    onClick={() => setModalResetearPin(null)}
-                    className="flex-1 py-2.5 bg-white/70 hover:bg-white/70 text-stone-600 font-bold text-sm rounded-full shadow-sm"
-                  >
-                    Cancelar
-                  </button>
-                  <button
-                    onClick={resetearPinConfirmado}
-                    disabled={reseteandoPin}
-                    className="flex-1 py-2.5 bg-[#5b4bd6] hover:bg-[#473bb5] disabled:opacity-40 disabled:cursor-not-allowed text-white font-bold text-sm rounded-full"
-                  >
-                    {reseteandoPin ? 'Restableciendo...' : 'Restablecer'}
-                  </button>
-                </div>
-              </div>
             </div>
           )}
 

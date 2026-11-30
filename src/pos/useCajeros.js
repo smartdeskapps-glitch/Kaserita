@@ -3,20 +3,19 @@
 import { mensajeError, generarUUID } from './utilidades.js';
 import { esDocumentoValido, esRucValido } from '../lib/validaciones.js';
 import { pinValido, PIN_MIN, PIN_MAX, PIN_MIN_DUENO } from '../PanelAdminCompartido.jsx';
-import { useEffect } from 'react';
 
 export default function useCajeros({
-  bodegaId, cajeroPendientePin, cajeroSeleccionado, cargarCajeros, crearPinAdmin, elevado,
-  esBarberia, esCajeroDelUsuarioActivo, esModoDemo, fechaAgenda, formCrearPin,
+  bodegaId, cajeroPendientePin, cajeroSeleccionado, cargarCajeros,
+  esBarberia, esCajeroDelUsuarioActivo, esModoDemo, fechaAgenda,
   formNuevoCajero, listaCajeros, modalHorario, modalPinCajero, notificar, nuevoPinCajero,
-  pedirConfirmacion, periodoComisiones, pinConfirmarCajero, rolActivo, rolesEnServidor,
-  sbClient, sesion, setBarberosConHorario, setCajeroPendientePin, setCajeroSeleccionado,
+  pedirConfirmacion, periodoComisiones, pinConfirmarCajero,
+  sbClient, setBarberosConHorario, setCajeroPendientePin, setCajeroSeleccionado,
   setCajerosGestion, setCargandoAgenda, setCargandoCajerosGestion, setCargandoComisiones,
-  setCitasAgenda, setCrearPinAdmin, setElevado, setFechaAgenda, setFilasComisiones,
-  setFormCrearPin, setFormNuevoCajero, setGuardandoCrearPin, setGuardandoHorario,
+  setCitasAgenda, setFechaAgenda, setFilasComisiones,
+  setFormNuevoCajero, setGuardandoHorario,
   setGuardandoNuevoCajero, setGuardandoPinCajero, setListaCajeros, setModalAgenda,
   setModalComisiones, setModalGestionCajeros, setModalHorario, setModalPinCajero,
-  setMostrarFormNuevoCajero, setNuevoPinCajero, setPinConfirmarCajero, setRolesEnServidor,
+  setMostrarFormNuevoCajero, setNuevoPinCajero, setPinConfirmarCajero,
   setVerificandoPinCajero
 }) {
   // ==========================================
@@ -404,23 +403,11 @@ export default function useCajeros({
     if (!f) return;
     const esUnoMismo = esCajeroDelUsuarioActivo(f);
     const esElevado = f.rol === 'administrador' || f.rol === 'dueno';
-    // Con roles en el servidor, hasta el dueño escribe su PIN: la sesión es
-    // compartida y la base no puede saber quién está frente a la pantalla.
-    const exigePin = esElevado && !(esUnoMismo && (esModoDemo || !rolesEnServidor));
-    const yaDesbloqueado = elevado && cajeroSeleccionado?.id === f.id;
-    if (exigePin && !yaDesbloqueado) {
+    if (esElevado && !esUnoMismo) {
       setCajeroPendientePin(f);
       setPinConfirmarCajero('');
     } else {
       setCajeroSeleccionado(f);
-    }
-  };
-
-  // Quita la elevación de esta sesión (cambio de cajero, bloqueo manual, salir).
-  const soltarAdmin = async () => {
-    setElevado(false);
-    if (sbClient && !esModoDemo && rolesEnServidor) {
-      try { await sbClient.rpc('bajar_admin'); } catch (err) { /* sin red: vence sola */ }
     }
   };
 
@@ -439,34 +426,12 @@ export default function useCajeros({
         }
         return;
       }
-      if (!rolesEnServidor) {
-        const { data, error } = await sbClient.rpc('verificar_pin_cajero', { p_cajero_id: f.id, p_pin: pinConfirmarCajero.trim() });
-        if (error) throw error;
-        if (data) {
-          setCajeroSeleccionado(f);
-          setCajeroPendientePin(null);
-          setPinConfirmarCajero('');
-        } else {
-          notificar('PIN incorrecto.', 'error');
-        }
-        return;
-      }
-      const { data: resultado, error } = await sbClient.rpc('elevar_admin', { p_cajero_id: f.id, p_pin: pinConfirmarCajero.trim() });
+      const { data, error } = await sbClient.rpc('verificar_pin_cajero', { p_cajero_id: f.id, p_pin: pinConfirmarCajero.trim() });
       if (error) throw error;
-      if (resultado === 'ok') {
-        setElevado(true);
+      if (data) {
         setCajeroSeleccionado(f);
         setCajeroPendientePin(null);
         setPinConfirmarCajero('');
-      } else if (resultado === 'sin_pin') {
-        setCajeroPendientePin(null);
-        setPinConfirmarCajero('');
-        if (f.rol === 'dueno') {
-          setFormCrearPin({ nuevo: '', repetir: '' });
-          setCrearPinAdmin(f);
-        } else {
-          notificar('Este administrador todavía no tiene PIN. Pídele al dueño que se lo asigne en Cajeros y Empleados.', 'error');
-        }
       } else {
         notificar('PIN incorrecto.', 'error');
       }
@@ -476,58 +441,6 @@ export default function useCajeros({
       setVerificandoPinCajero(false);
     }
   };
-
-  // Primer PIN de administrador del dueño. El servidor solo lo permite justo
-  // después de iniciar sesión con Google (login reciente).
-  const guardarCrearPinAdmin = async () => {
-    const c = crearPinAdmin;
-    if (!c) return;
-    const nuevo = formCrearPin.nuevo.trim();
-    if (nuevo.length < PIN_MIN_DUENO || nuevo.length > PIN_MAX) {
-      notificar(`El PIN debe tener entre ${PIN_MIN_DUENO} y ${PIN_MAX} caracteres.`, 'error');
-      return;
-    }
-    if (nuevo !== formCrearPin.repetir.trim()) {
-      notificar('Los dos PIN no coinciden.', 'error');
-      return;
-    }
-    setGuardandoCrearPin(true);
-    try {
-      const { error } = await sbClient.rpc('establecer_pin_cajero', { p_cajero_id: c.id, p_pin: nuevo });
-      if (error) throw error;
-      const { data: resultado, error: errElevar } = await sbClient.rpc('elevar_admin', { p_cajero_id: c.id, p_pin: nuevo });
-      if (errElevar) throw errElevar;
-      if (resultado !== 'ok') throw new Error('No se pudo desbloquear la administración. Intenta de nuevo.');
-      setElevado(true);
-      setCajeroSeleccionado(c);
-      setCrearPinAdmin(null);
-      setFormCrearPin({ nuevo: '', repetir: '' });
-      notificar('Listo: tu PIN de administrador quedó creado. Guárdalo, lo pedirá cada vez que abras la administración.', 'success');
-    } catch (err) {
-      notificar(mensajeError(err, 'No se pudo crear el PIN'), 'error');
-    } finally {
-      setGuardandoCrearPin(false);
-    }
-  };
-
-  // Al abrir la app: ¿esta sesión ya estaba desbloqueada? Si la migración del
-  // servidor no existe todavía, se sigue como antes.
-  useEffect(() => {
-    if (!sbClient || !sesion || esModoDemo) { setElevado(false); return undefined; }
-    let cancelado = false;
-    sbClient.rpc('estoy_elevado').then(({ data, error }) => {
-      if (cancelado) return;
-      if (error && (error.code === 'PGRST202' || error.code === '42883')) { setRolesEnServidor(false); return; }
-      setRolesEnServidor(true);
-      setElevado(!error && !!data);
-    });
-    return () => { cancelado = true; };
-  }, [sbClient, sesion?.usuario?.id, esModoDemo]);
-
-  // Si quien atiende la caja ya no es Dueño/Administrador, se baja la elevación.
-  useEffect(() => {
-    if (elevado && !esModoDemo && rolesEnServidor && rolActivo !== 'dueno' && rolActivo !== 'administrador') soltarAdmin();
-  }, [elevado, rolActivo]);
 
   // El dueño cambia/asigna el PIN de un Administrador desde acá (por
   // ejemplo, si lo olvidó) -- solo se puede llegar a este modal desde
@@ -567,7 +480,7 @@ export default function useCajeros({
     abrirAgenda, abrirComisiones, abrirGestionCajeros, abrirHorarioBarbero,
     ajustarDuracionCita, alternarActivoCajero, cambiarDiaHorario, cargarAgenda,
     cargarComisiones, confirmarPinCajero, copiarHorarioADias, elegirCajeroTurno,
-    eliminarCajero, guardarComisionBarbero, guardarCrearPinAdmin, guardarHorarioBarbero,
-    guardarPinCajero, registrarNuevoCajeroCompleto, soltarAdmin
+    eliminarCajero, guardarComisionBarbero, guardarHorarioBarbero,
+    guardarPinCajero, registrarNuevoCajeroCompleto
   };
 }

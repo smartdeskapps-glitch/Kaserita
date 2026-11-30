@@ -1,9 +1,9 @@
 -- ============================================================
 -- Kaserita: el link de pedidos (bodegas.slug) ahora se valida (hallazgo M5).
 -- Ejecutar a mano en el SQL Editor de Supabase. Idempotente.
--- Va DESPUÉS de autorizacion_por_rol.sql (usa es_admin_elevado). Reemplaza las
--- versiones de producción de actualizar_mi_delivery (6 parámetros) y
--- actualizar_mi_entrega_domicilio, conservando lo que hacen y exigiendo el PIN.
+-- Reemplaza las versiones de producción de actualizar_mi_delivery (6 parámetros)
+-- y actualizar_mi_entrega_domicilio, conservando lo que hacen. No depende de
+-- ninguna función de roles: la base solo comprueba la bodega (mi_bodega_id).
 --
 -- Antes: cualquier texto, sin largo, sin nombres reservados y sin mirar la
 -- vigencia de la bodega. Como el link no se puede cambiar una vez asignado
@@ -45,9 +45,6 @@ declare
     'test', 'tienda', 'tiendas', 'www', 'yape', 'smartdeskapps'
   ];
 begin
-  if not public.es_admin_elevado() then
-    raise exception 'Desbloquea la administración con tu PIN para hacer esto.' using errcode = '42501';
-  end if;
   if v_bodega_id is null then
     raise exception 'No autorizado.';
   end if;
@@ -99,9 +96,6 @@ declare
   v_permitido boolean;
   v_wsp text;
 begin
-  if not public.es_admin_elevado() then
-    raise exception 'Desbloquea la administración con tu PIN para hacer esto.' using errcode = '42501';
-  end if;
   if v_bodega_id is null then
     raise exception 'No autorizado.';
   end if;
