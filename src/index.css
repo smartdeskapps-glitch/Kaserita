@@ -33,9 +33,12 @@
   filter: blur(6px);
 }
 /* Gira solo con el mouse encima o con el foco: una animación infinita con desenfoque
-   repinta el encabezado en cada cuadro aunque nadie lo mire. */
-.btn-noise:hover::before,
+   repinta el encabezado en cada cuadro aunque nadie lo mire. El hover va limitado a
+   dispositivos con mouse: en táctil se queda "pegado" tras un toque y giraría sin parar. */
 .btn-noise:focus-visible::before { animation: btn-glow-spin 9s linear infinite; }
+@media (hover: hover) and (pointer: fine) {
+  .btn-noise:hover::before { animation: btn-glow-spin 9s linear infinite; }
+}
 .btn-noise::after {
   content: "";
   position: absolute;
@@ -57,10 +60,12 @@
     inset 0 1px 0 #fff, inset 0 -2px 4px rgba(91,75,214, 0.05);
   transition: background 0.15s ease;
 }
-.btn-noise:hover .btn-noise-in { background: linear-gradient(#fff, #edeff7); }
 .btn-noise:active .btn-noise-in { transform: scale(0.985); }
 .btn-noise-flecha { transition: transform 0.2s ease; }
-.btn-noise:hover .btn-noise-flecha { transform: translateX(3px); }
+@media (hover: hover) and (pointer: fine) {
+  .btn-noise:hover .btn-noise-in { background: linear-gradient(#fff, #edeff7); }
+  .btn-noise:hover .btn-noise-flecha { transform: translateX(3px); }
+}
 /* Variante "Turno Abierto": anillo verde menta, quieto (es un estado, no una
    llamada a la acción). */
 .btn-noise-verde {
@@ -141,9 +146,13 @@
   gap: 8px;
   box-shadow: 0 0 0 1px #dde4fa, 0 10px 24px -16px rgba(91,75,214, 0.28);
 }
-.kc-pos { cursor: pointer; text-align: left; transition: transform 0.25s ease, box-shadow 0.25s ease; }
-.kc-pos:hover { transform: translateY(-2px); }
+.kc-pos { cursor: pointer; text-align: left; transition: transform 160ms cubic-bezier(0.23, 1, 0.32, 1), box-shadow 0.25s ease; }
 .kc-pos:active { transform: scale(0.98); }
+@media (hover: hover) and (pointer: fine) {
+  .kc-pos:hover { transform: translateY(-2px); }
+  /* Con el ratón encima y presionando, se conserva la elevación mientras se encoge. */
+  .kc-pos:hover:active { transform: translateY(-2px) scale(0.98); }
+}
 .kc-en { box-shadow: 0 0 0 1.5px #86d4ad, 0 10px 24px -16px rgba(5, 150, 105, 0.35); }
 .kc-fw { position: relative; }
 .kc-panel {
@@ -165,9 +174,11 @@
   align-items: center;
   justify-content: center;
   mix-blend-mode: multiply;
-  transition: transform 0.5s ease;
+  transition: transform 200ms cubic-bezier(0.23, 1, 0.32, 1);
 }
-.kc-pos:hover .kc-foto { transform: scale(1.05); }
+@media (hover: hover) and (pointer: fine) {
+  .kc-pos:hover .kc-foto { transform: scale(1.05); }
+}
 .kc-foto img { width: 100%; height: 100%; object-fit: contain; }
 .kc-foto-sin { opacity: 0.4; filter: grayscale(1); }
 /* Aviso (Quedan N, Destacado...): pestaña blanca incrustada en el borde inferior
@@ -413,10 +424,15 @@
 .kz-pri::before {
   display: none;
 }
-.kz-pri:hover:not(:disabled),
 .kz-pri:focus-visible {
   animation: kz-giro 9s linear infinite;
   background: linear-gradient(#fff, #edeff7) padding-box, var(--kz-anillo) border-box;
+}
+@media (hover: hover) and (pointer: fine) {
+  .kz-pri:hover:not(:disabled) {
+    animation: kz-giro 9s linear infinite;
+    background: linear-gradient(#fff, #edeff7) padding-box, var(--kz-anillo) border-box;
+  }
 }
 .kz-pri:focus-visible {
   outline: 3px solid rgba(91,75,214, 0.4);
@@ -678,7 +694,7 @@
 .mx-cu-izq { border-top-left-radius: 0; }
 .mx-grp { margin: 10px 10px 2px; font-size: 10.5px; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; color: #8a89a8; }
 .mx-fila { position: relative; width: 100%; text-align: left; border: 0; background: none; font: inherit; display: flex; align-items: center; gap: 14px; padding: 10px; border-radius: 14px; cursor: pointer; color: #2d284b;
-  transition: transform 0.16s var(--mx-out), background 0.14s ease; animation: mx-entra 0.24s var(--mx-out) backwards; animation-delay: calc(var(--i, 0) * 35ms); }
+  transition: transform 0.16s var(--mx-out), background 0.14s ease; animation: mx-entra 0.18s var(--mx-out) backwards; animation-delay: calc(var(--i, 0) * 30ms); }
 .mx-fila:active { transform: scale(0.98); }
 .mx-sel { background: #f3f5ff; }
 @keyframes mx-entra { from { opacity: 0; transform: translateY(6px); filter: blur(2px); } }

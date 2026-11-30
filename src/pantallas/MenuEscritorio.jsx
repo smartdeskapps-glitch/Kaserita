@@ -176,7 +176,7 @@ export default function MenuEscritorio({ abierto, opciones, busqueda, setBusqued
                     onClick={() => ejecutar(o)}
                     onMouseMove={() => { if (i !== sel) setIndice(i); }}
                     className={`mx-fila ${esActivo ? 'mx-sel' : ''} ${o.tono === 'rose' ? 'mx-rose' : o.tono === 'amber' ? 'mx-amber' : ''}`}
-                    style={{ '--i': Math.min(i, 8) }}
+                    style={{ '--i': Math.min(i, 3) }}
                   >
                     <span className="mx-circ"><i className={`fa-solid ${o.icono}`}></i></span>
                     <span className="mx-t">

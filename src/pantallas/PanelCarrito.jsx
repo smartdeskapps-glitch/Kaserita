@@ -642,7 +642,7 @@ export default function PanelCarrito({
           >
             <span className="relative flex items-center justify-center w-7 h-7 rounded-full bg-amber-500 text-white shrink-0">
               <i className="fa-solid fa-bell-concierge text-xs"></i>
-              <span className="absolute inset-0 rounded-full bg-amber-500 animate-ping opacity-60"></span>
+              <span className="absolute inset-0 rounded-full bg-amber-500 motion-safe:animate-ping opacity-60"></span>
             </span>
             <span className="flex-1 text-xs font-bold text-amber-800">
               {pedidosPorRetirarPendientes === 1

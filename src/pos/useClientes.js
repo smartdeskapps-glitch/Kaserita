@@ -487,7 +487,8 @@ export default function useClientes({
 
     // Lanzar Confeti -- puramente decorativo, así que no se espera a que
     // cargue (no debe demorar el resto del flujo) y si falla se ignora.
-    asegurarConfetti().then(() => confetti({ particleCount: 120, spread: 70, origin: { y: 0.6 } })).catch(() => {});
+    // disableForReducedMotion: con "reducir movimiento" activado en el sistema, no se lanza.
+    asegurarConfetti().then(() => confetti({ particleCount: 120, spread: 70, origin: { y: 0.6 }, disableForReducedMotion: true })).catch(() => {});
 
     // La lista de Fiados se actualiza al toque; con servidor, además se vuelve a leer de fondo.
     setClientesLista((prev) => prev.map((c) => (c.id === deudorSeleccionado.id ? { ...c, saldo_actual: nuevoSaldo } : c)));
