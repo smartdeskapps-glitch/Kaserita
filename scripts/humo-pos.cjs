@@ -21,7 +21,7 @@ const srv=http.createServer((q,r)=>{let u=q.url.split('?')[0];if(u==='/pos')u='/
    pasos.push((errs.length>antes?'FALLA ':'ok    ')+nombre);await p.keyboard.press('Escape').catch(()=>{});await p.waitForTimeout(250);await p.keyboard.press('Escape').catch(()=>{});await p.waitForTimeout(250);};
  // Catálogo y carrito
  await paso('buscar',async()=>{await p.fill('input[placeholder*="scanea"]','leche');await p.waitForTimeout(400);await p.fill('input[placeholder*="scanea"]','');});
- await paso('agregar 3 al carrito',async()=>{const c=p.locator('.kp, .kc.kc-pos');for(let i=0;i<3;i++)await c.nth(i).click();});
+ await paso('agregar 3 al carrito',async()=>{const c=p.locator('.kc.kc-pos');for(let i=0;i<3;i++)await c.nth(i).click();});
  // Venta completa: agregar cajero, abrir turno, cobrar en efectivo.
  const texto=async()=>(await p.locator('body').innerText()).replace(/\s+/g,' ');
  await paso('agregar cajero y abrir turno',async()=>{await p.getByRole('button',{name:/Abrir Turno/}).first().click();await p.waitForTimeout(600);

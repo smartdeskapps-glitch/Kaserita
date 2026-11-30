@@ -2,8 +2,8 @@
 // boleta, teclado numérico, filtros de fecha, íconos...). Extraídos de src/main.jsx.
 import React, { useState, useRef, useEffect } from 'react';
 import { detalleComboTicket } from '../lib/combos.js';
-import { fechaHoyISO, fechaISOLocal } from '../PanelAdminCompartido.jsx';
-import { COLOR_BILLETE, nombreProducto } from './utilidades.js';
+import { fechaHoyISO, fechaISOLocal, FotoProducto } from '../PanelAdminCompartido.jsx';
+import { COLOR_BILLETE, tonoCategoria } from './utilidades.js';
 import { DENOMINACIONES, totalConteo } from '../lib/arqueo.js';
 import { prepararImagenQR } from './qrPago.js';
 
@@ -616,57 +616,87 @@ export const ProductoCard = React.memo(function ProductoCard({ prod, esAdmin, en
   const hayStock = stock !== null && stock !== undefined;
   const sinStock = hayStock && Number(stock) <= 0;
   const stockBajo = hayStock && !sinStock && Number(stock) <= Number(prod.stock_min || 5);
-  const nombre = nombreProducto(prod.descripcion);
-  const paquete = Number(prod.unidades_por_pack) > 1 ? `x${prod.unidades_por_pack}` : '';
+  const tono = tonoCategoria(prod.categoria);
+  // Franja inferior del panel: un solo lugar para el aviso que importa.
+  const aviso = sinStock
+    ? { texto: 'Sin stock', clase: 'kc-banda-bad', icono: 'fa-triangle-exclamation' }
+    : stockBajo
+      ? { texto: `Quedan ${stock}`, clase: 'kc-banda-warn', icono: 'fa-triangle-exclamation' }
+      : prod.es_destacado
+        ? { texto: 'Destacado en Delivery', clase: '', icono: 'fa-star' }
+        : null;
   return (
     <div
       role="button"
       tabIndex={0}
       onClick={() => onSelect(prod)}
       onKeyDown={(e) => { if (e.key === 'Enter') onSelect(prod); }}
-      aria-label={`${nombre}, S/ ${Number(prod.precio_venta).toFixed(2)}${hayStock ? `, stock ${stock}` : ''}`}
-      className={`kp ${enCarrito > 0 ? 'kp-en' : ''} ${sinStock ? 'kp-agotado' : ''}`}
+      className={`kc kc-pos group ${enCarrito > 0 ? 'kc-en' : ''}`}
+      style={{ '--t': tono.t, '--td': tono.td }}
     >
-      {/* Marco fijo: todas las fotos entran en el mismo cuadro, sin recortarse. */}
-      <div className={`kp-foto ${prod.foto_url ? '' : 'kp-foto-vacia'}`}>
-        {prod.foto_url
-          ? <img src={prod.foto_url} alt="" loading="lazy" />
-          : <i className="fa-solid fa-box-open"></i>}
+      <div className="kc-fw">
+        {/* Marco fijo: todas las fotos entran en el mismo cuadro, sin
+            recortarse, sea alta como una botella o cuadrada como una bolsa. */}
+        <div className="kc-panel">
+          {prod.foto_url ? (
+            <div className={`kc-foto ${sinStock ? 'kc-foto-sin' : ''}`}>
+              <img src={prod.foto_url} alt="" loading="lazy" />
+            </div>
+          ) : (
+            <FotoProducto
+              fotoUrl=""
+              categoria={prod.categoria}
+              className={`w-full h-full ${sinStock ? 'opacity-40 grayscale' : ''}`}
+              iconClassName="text-4xl opacity-90"
+            />
+          )}
+          {aviso && (
+            <div className={`kc-banda ${aviso.clase}`}>
+              <i className={`fa-solid ${aviso.icono}`}></i>
+              {aviso.texto}
+            </div>
+          )}
+          {esAdmin && (
+            <button
+              type="button"
+              onClick={(e) => { e.stopPropagation(); onEdit(prod); }}
+              className="kc-edit"
+              title="Editar producto"
+            >
+              <i className="fa-solid fa-pen"></i>
+            </button>
+          )}
+        </div>
+        <div className="kc-precio"><small>S/</small>{Number(prod.precio_venta).toFixed(2)}</div>
+        <div className="kc-top">
+          {enCarrito > 0 && (
+            <span className="kc-enc"><i className="fa-solid fa-check"></i> {enCarrito}</span>
+          )}
+          {tieneCombo && (
+            <button
+              type="button"
+              onClick={(e) => { e.stopPropagation(); onVerCombo?.(prod); }}
+              className="kc-circ kc-circ-combo"
+              title="Este producto es parte de un combo -- toca para verlo"
+            >
+              <i className="fa-solid fa-gift"></i>
+            </button>
+          )}
+        </div>
       </div>
-      <div className="kp-top">
-        {enCarrito > 0 && <span className="kp-enc">{enCarrito}</span>}
-        {tieneCombo && (
-          <button
-            type="button"
-            onClick={(e) => { e.stopPropagation(); onVerCombo?.(prod); }}
-            className="kp-circ"
-            title="Este producto es parte de un combo -- toca para verlo"
-          >
-            <i className="fa-solid fa-gift"></i>
-          </button>
-        )}
-      </div>
-      {esAdmin && (
-        <button
-          type="button"
-          onClick={(e) => { e.stopPropagation(); onEdit(prod); }}
-          className="kp-edit"
-          title="Editar producto"
-        >
-          <i className="fa-solid fa-pen"></i>
-        </button>
-      )}
-      <div className="kp-info">
-        <h3 title={nombre}>{nombre}</h3>
-        <div className="kp-pie">
-          <span className="kp-precio">
-            <small>S/</small>{Number(prod.precio_venta).toFixed(2)}
-            {prod.unidad === 'KG' && <em>/kg</em>}
-            {paquete && <em>{paquete}</em>}
-          </span>
+
+      <div className="kc-body">
+        <h3>{prod.descripcion}</h3>
+        <div className="kc-chips">
+          <span className="kc-chip">{prod.categoria || 'General'}</span>
+          {prod.unidad === 'KG' && <span className="kc-chip">Por KG</span>}
+          {Number(prod.unidades_por_pack) > 1 && (
+            <span className="kc-chip"><i className="fa-solid fa-boxes-packing"></i> x{prod.unidades_por_pack}</span>
+          )}
           {hayStock && (
-            <span className={`kp-stock ${sinStock ? 'kp-stock-cero' : stockBajo ? 'kp-stock-bajo' : ''}`}>
-              <i></i>{sinStock ? 'Agotado' : stock}
+            <span className={`kc-chip kc-chip-stock ${sinStock ? 'kc-sin' : stockBajo ? 'kc-bajo' : ''}`}>
+              <i className="kc-dot"></i>
+              {sinStock ? 'Sin stock' : stockBajo ? `Quedan ${stock}` : `${stock} disp.`}
             </span>
           )}
         </div>

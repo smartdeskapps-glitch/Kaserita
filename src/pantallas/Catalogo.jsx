@@ -5,22 +5,17 @@ import CombosCatalogo, { comboCoincide } from '../CombosCatalogo.jsx';
 import { ProductoCard } from '../pos/componentes.jsx';
 import PestanasModulos from '../PestanasModulos.jsx';
 
-// Chips de categoría: 38 px de alto (se toca con el pulgar), 110 ms al presionar.
-const CHIP = 'snap-start shrink-0 h-[38px] px-4 rounded-full border text-[13.5px] font-semibold whitespace-nowrap inline-flex items-center gap-2 transition-[transform,background-color,border-color,color] duration-[110ms] active:scale-[0.96]';
-const CHIP_ON = 'bg-[#2d284b] border-[#2d284b] text-white';
-const CHIP_OFF = 'bg-white border-slate-200 text-slate-600 hover:bg-slate-50';
-
 export default function Catalogo({
   abrirCierreCaja, abrirEdicionProducto, abrirEscanerParaVenta, abrirModalCombos,
-  abrirPedidosRetirar, agregarComboAlCarrito, bodegaNombre, busqueda,
+  abrirPedidosRetirar, agregarComboAlCarrito, bodegaNombre, busqueda, busquedaCategoria,
   cajeroSeleccionado, cambiarCantidadCarrito, cantidadEnCarritoPorCombo,
   cantidadEnCarritoPorProducto, cargandoProductos, cargarProductos, categoriaFiltro,
-  categorias, centinelaGridRef, combosActivos, combosDisponibles,
+  categorias, centinelaGridRef, claseSegmento, combosActivos, combosDisponibles,
   conteoPorCategoria, esAdmin, estadoCombos, handleClicProducto, handleKeyDownBusqueda,
-  hayMasEnGrid, inputBusquedaRef, limiteGrid, notificar,
+  hayMasEnGrid, inputBusquedaRef, limiteGrid, menuCategoriasAbierto, notificar,
   pedidosListosSinCargar, pedidosPorRetirarPendientes, productos, productosEnCombo,
-  productosFiltrados, setBusqueda, setBusquedaMenu, setCategoriaFiltro,
-  menuMas, setIndiceMenu, setMenuMas, setModalInventarioInicial,
+  productosFiltrados, setBusqueda, setBusquedaCategoria, setBusquedaMenu, setCategoriaFiltro,
+  menuMas, setIndiceMenu, setMenuCategoriasAbierto, setMenuMas, setModalInventarioInicial,
   setModalTurno, turnoActivo, usuarioActivo, verCombosDesdeTarjeta
 }) {
   return (
@@ -97,7 +92,90 @@ export default function Catalogo({
           <div className="flex-1 flex flex-col overflow-hidden bg-white rounded-2xl p-3 md:p-4 gap-3 relative z-10">
             {/* Barra: selector Productos | Combos, categoría, buscador con contador y cámara, y "Por retirar". */}
             <div className="flex flex-wrap xl:flex-nowrap items-center gap-2.5 shrink-0">
-              <div className="flex-1 min-w-0 flex items-center h-[42px] md:h-[46px] pl-4 pr-1 bg-white border border-[#dde4fa] rounded-full transition focus-within:border-[#5b4bd6] focus-within:ring-4 focus-within:ring-[#5b4bd6]/10 group/bus">
+              <div className="w-full md:w-auto shrink-0 inline-flex items-center gap-0.5 p-1 h-[42px] md:h-[46px] rounded-full bg-[#ebf0ff]">
+                <div className="relative h-full flex-1 md:flex-none">
+                  <button
+                    onClick={() => {
+                      if (categoriaFiltro === '__COMBOS__') { setCategoriaFiltro('TODOS'); return; }
+                      setBusquedaCategoria(''); setMenuCategoriasAbierto((v) => !v);
+                    }}
+                    aria-pressed={categoriaFiltro !== '__COMBOS__'}
+                    aria-haspopup="listbox"
+                    title="Productos: elegir categoría"
+                    className={claseSegmento(categoriaFiltro !== '__COMBOS__')}
+                  >
+                    <i className="fa-solid fa-table-cells-large text-[12px]"></i>
+                    {categoriaFiltro === '__COMBOS__' ? (
+                      <span>Productos</span>
+                    ) : (
+                      <>
+                        <span className="max-w-[140px] truncate text-[13px] font-bold text-[#2d284b]">{categoriaFiltro === 'TODOS' ? 'Todos' : categoriaFiltro}</span>
+                        <i className={`fa-solid fa-chevron-down text-[9px] transition-transform ${menuCategoriasAbierto ? 'rotate-180' : ''}`}></i>
+                      </>
+                    )}
+                  </button>
+                  {menuCategoriasAbierto && (
+                    <>
+                      <div className="fixed inset-0 z-20" onClick={() => setMenuCategoriasAbierto(false)}></div>
+                      <div className="absolute top-full left-0 mt-2 w-64 bg-white/80 backdrop-blur-2xl border border-white/90 rounded-3xl shadow-[0_24px_60px_-24px_rgba(60,20,120,0.28)] ring-1 ring-[#5b4bd6]/5 p-2 z-30">
+                        <div className="relative mb-2">
+                          <i className="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-[11px] text-stone-400"></i>
+                          <input
+                            type="text"
+                            value={busquedaCategoria}
+                            onChange={(e) => setBusquedaCategoria(e.target.value)}
+                            placeholder="Buscar categoría"
+                            className="w-full bg-white rounded-full pl-9 pr-3 py-2 text-[13px] text-stone-900 placeholder-stone-400 ring-1 ring-[#5b4bd6]/10 focus:outline-none focus:ring-2 focus:ring-[#c5bcff]"
+                          />
+                        </div>
+                        <div
+                          className="max-h-[340px] overflow-y-auto hide-scrollbar pb-5"
+                          style={{ WebkitMaskImage: 'linear-gradient(to bottom, #000 calc(100% - 28px), transparent)', maskImage: 'linear-gradient(to bottom, #000 calc(100% - 28px), transparent)' }}
+                        >
+                          {(() => {
+                            const q = busquedaCategoria.trim().toLowerCase();
+                            const lista = q ? categorias.filter(cat => cat !== 'TODOS' && String(cat).toLowerCase().includes(q)) : categorias;
+                            if (lista.length === 0) {
+                              return <p className="text-xs text-stone-400 text-center py-4">Sin resultados</p>;
+                            }
+                            return lista.map(cat => {
+                              const cantidad = cat === 'TODOS' ? productos.length : (conteoPorCategoria.get(cat) || 0);
+                              const activo = categoriaFiltro === cat;
+                              return (
+                                <React.Fragment key={cat}>
+                                  <button
+                                    onClick={() => { setCategoriaFiltro(cat); setMenuCategoriasAbierto(false); }}
+                                    className={`w-full flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-full text-left text-sm transition ${activo ? 'bg-[#dde4fa] text-[#2d284b] font-bold' : 'text-stone-800 font-medium hover:bg-[#5b4bd6]/5'}`}
+                                  >
+                                    <span className="truncate">{cat === 'TODOS' ? 'Todos' : cat}</span>
+                                    <span className={`text-xs shrink-0 tabular-nums ${activo ? 'bg-white text-[#5b4bd6] font-semibold px-2 py-0.5 rounded-full' : 'text-stone-400'}`}>{cantidad}</span>
+                                  </button>
+                                  {cat === 'TODOS' && !q && <div className="h-px bg-[#5b4bd6]/10 mx-3.5 my-1.5"></div>}
+                                </React.Fragment>
+                              );
+                            });
+                          })()}
+                        </div>
+                      </div>
+                    </>
+                  )}
+                </div>
+                {combosActivos.length > 0 && (
+                  <div className="flex-1 md:flex-none h-full">
+                  <button
+                    onClick={() => setCategoriaFiltro('__COMBOS__')}
+                    aria-pressed={categoriaFiltro === '__COMBOS__'}
+                    title="Combos"
+                    className={claseSegmento(categoriaFiltro === '__COMBOS__')}
+                  >
+                    <i className="fa-solid fa-gift text-[12px]"></i>
+                    <span>Combos</span>
+                    <span className="tabular-nums">{combosDisponibles}</span>
+                  </button>
+                  </div>
+                )}
+              </div>
+              <div className="flex-1 min-w-0 md:min-w-[290px] flex items-center h-[42px] md:h-[46px] pl-4 pr-1 bg-white border border-[#dde4fa] rounded-full transition focus-within:border-[#5b4bd6] focus-within:ring-4 focus-within:ring-[#5b4bd6]/10 group/bus">
                 <i className="fa-solid fa-magnifying-glass text-[13px] text-[#8f8cb0] group-focus-within/bus:text-[#5b4bd6] transition shrink-0 mr-2"></i>
                   <input
                     ref={inputBusquedaRef}
@@ -163,42 +241,6 @@ export default function Catalogo({
                 </button>
             </div>
 
-            {/* Categorías: chips visibles a un toque (reemplazan al desplegable "Todos"). */}
-            <div
-              role="group"
-              aria-label="Categorías"
-              className="shrink-0 -mx-3 md:-mx-4 px-3 md:px-4 flex gap-2 overflow-x-auto hide-scrollbar snap-x"
-              style={{ WebkitMaskImage: 'linear-gradient(90deg, transparent 0, #000 12px, #000 calc(100% - 28px), transparent 100%)', maskImage: 'linear-gradient(90deg, transparent 0, #000 12px, #000 calc(100% - 28px), transparent 100%)' }}
-            >
-              {categorias.map((cat) => {
-                const activo = categoriaFiltro === cat;
-                const cantidad = cat === 'TODOS' ? productos.length : (conteoPorCategoria.get(cat) || 0);
-                return (
-                  <button
-                    key={cat}
-                    type="button"
-                    aria-pressed={activo}
-                    onClick={(e) => { setCategoriaFiltro(cat); e.currentTarget.scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'smooth' }); }}
-                    className={`${CHIP} ${activo ? CHIP_ON : CHIP_OFF}`}
-                  >
-                    {cat === 'TODOS' ? 'Todos' : cat}
-                    <span className={`text-[11.5px] font-bold tabular-nums ${activo ? 'text-white/65' : 'text-slate-400'}`}>{cantidad}</span>
-                  </button>
-                );
-              })}
-              {combosActivos.length > 0 && (
-                <button
-                  type="button"
-                  aria-pressed={categoriaFiltro === '__COMBOS__'}
-                  onClick={(e) => { setCategoriaFiltro('__COMBOS__'); e.currentTarget.scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'smooth' }); }}
-                  className={`${CHIP} ${categoriaFiltro === '__COMBOS__' ? CHIP_ON : CHIP_OFF}`}
-                >
-                  <i className="fa-solid fa-gift text-[11px]"></i> Combos
-                  <span className={`text-[11.5px] font-bold tabular-nums ${categoriaFiltro === '__COMBOS__' ? 'text-white/65' : 'text-slate-400'}`}>{combosDisponibles}</span>
-                </button>
-              )}
-            </div>
-
           {/* Grilla de Productos */}
           {/* pb-24 en mobile: dejar espacio para que la última fila no
               quede tapada por la barra flotante del carrito (fixed
@@ -251,7 +293,7 @@ export default function Catalogo({
                 <p className="text-xs text-stone-400 mt-1">Prueba con otra búsqueda o categoría.</p>
               </div>
             ) : (
-              <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-2.5 md:gap-3">
+              <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4">
                 {(hayMasEnGrid ? productosFiltrados.slice(0, limiteGrid) : productosFiltrados).map((prod) => (
                   <ProductoCard
                     key={prod.id}

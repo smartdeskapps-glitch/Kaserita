@@ -234,17 +234,21 @@ export const montoResumen = (n) => {
   return `S/ ${formatoSoles(n)}`;
 };
 
-// Nombre de producto para mostrar: capitalización uniforme ("COCA COLA 500ML" ->
-// "Coca Cola 500 ml"). Solo cambia lo que se ve; el dato guardado no se toca.
-const PALABRAS_MENORES = new Set(['de', 'del', 'la', 'el', 'en', 'con', 'sin', 'y', 'a', 'x', 'para', 'por']);
-const UNIDADES = /^(ml|l|g|kg|gr|cc|oz|lt|und|cm|mm)$/;
-export function nombreProducto(texto) {
-  const limpio = String(texto ?? '').trim().replace(/\s+/g, ' ');
-  if (!limpio) return '';
-  return limpio
-    .toLowerCase()
-    .replace(/(\d)(ml|l|g|kg|gr|cc|oz|lt|cm|mm)\b/g, '$1 $2')
-    .split(' ')
-    .map((p, i) => (i > 0 && (PALABRAS_MENORES.has(p) || UNIDADES.test(p)) ? p : p.charAt(0).toUpperCase() + p.slice(1)))
-    .join(' ');
+// Tono del panel de la tarjeta según la categoría: las categorías las pone
+// cada negocio, así que el tono sale de un hash estable del nombre (la misma
+// categoría siempre queda del mismo color). Sin categoría: lila de marca.
+export const TONOS_TARJETA = [
+  { t: '#dde4fa', td: '#5b4bd6' },
+  { t: '#dfeafd', td: '#3b66b8' },
+  { t: '#fde8d6', td: '#c0662a' },
+  { t: '#fff1c7', td: '#a97c10' },
+  { t: '#dcf3e6', td: '#238458' },
+  { t: '#fde3ea', td: '#c0405f' },
+];
+
+export function tonoCategoria(categoria) {
+  if (!categoria) return TONOS_TARJETA[0];
+  let h = 0;
+  for (const ch of String(categoria).toLowerCase()) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+  return TONOS_TARJETA[h % TONOS_TARJETA.length];
 }
