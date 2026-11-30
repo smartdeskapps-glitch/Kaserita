@@ -126,6 +126,25 @@ export default function useCreditoCliente({
       setFormCliente({ dni: '', nombre: '', telefono: '', correo: '', limiteCredito: '300.00' });
       notificar(`¡Cliente "${nombre}" registrado con éxito!`, 'success');
     } catch (err) {
+      // 23505 = índice único (bodega + documento): ese cliente ya existe. Se avisa con claridad
+      // (antes salía "revisa tu conexión", que no era el problema) y se usa el que ya estaba.
+      if (err && err.code === '23505') {
+        let existente = null;
+        try {
+          const { data } = await sbClient.from('clientes').select('*').eq('bodega_id', bodegaId).eq('dni', dni.trim()).maybeSingle();
+          existente = data || null;
+        } catch (e) { /* se avisa igual, sin seleccionar */ }
+        if (existente) {
+          setClienteActual(existente);
+          setDniCliente(existente.dni);
+          setModalNuevoCliente(false);
+          setFormCliente({ dni: '', nombre: '', telefono: '', correo: '', limiteCredito: '300.00' });
+          notificar(`Ya tenías registrado a "${existente.nombre_completo}" con ese documento: lo seleccionamos.`, 'info');
+        } else {
+          notificar('Ya existe un cliente con ese documento.', 'error');
+        }
+        return;
+      }
       notificar(mensajeError(err, 'No se pudo completar la acción'), 'error');
     }
   };
