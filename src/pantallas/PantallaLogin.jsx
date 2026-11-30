@@ -1,11 +1,9 @@
-// Pantalla de inicio de sesión (Google) y acceso del superadmin.
+// Pantalla de inicio de sesión: solo con Google, tanto en /pos como en /admin (superadmin).
 // Extraído de src/main.jsx: mismo JSX; recibe por props lo que usa del POS.
 import React from 'react';
-import { mensajeError } from '../pos/utilidades.js';
 
 export default function PantallaLogin({
-  authTab, cargandoAdminLogin, formAdminLogin, kgSyncDelayRef, notificar, revelarLogin,
-  sbClient, setAdminSesion, setCargandoAdminLogin, setFormAdminLogin, toast,
+  authTab, kgSyncDelayRef, revelarLogin, sbClient, toast,
   rutaAdmin, sinAccesoAdmin
 }) {
   // /admin con una sesión de Google que no es de super_admins: aviso, sin cerrar la sesión.
@@ -102,68 +100,7 @@ export default function PantallaLogin({
               </svg>
               Continuar con Google
             </button>
-            <p className="text-center text-[11px] text-stone-400 uppercase tracking-wide">o con contraseña (respaldo)</p>
           </div>
-        )}
-
-        {authTab === 'admin' && (
-          <form onSubmit={async (e) => {
-            e.preventDefault();
-            setCargandoAdminLogin(true);
-            try {
-              const email = formAdminLogin.email.trim();
-              const password = formAdminLogin.password;
-              const { error: errSignIn } = await sbClient.auth.signInWithPassword({ email, password });
-              if (errSignIn) throw new Error('Correo o contraseña incorrectos.');
-              const { data: { user } } = await sbClient.auth.getUser();
-              const { data: admin, error: errAdmin } = await sbClient.from('super_admins').select('*').eq('auth_id', user.id).maybeSingle();
-              if (errAdmin || !admin) {
-                await sbClient.auth.signOut();
-                throw new Error('Esta cuenta no tiene acceso de administrador.');
-              }
-              setAdminSesion(admin);
-              notificar(`Bienvenido, ${admin.nombre || 'Administrador'}.`, 'success');
-            } catch (err) {
-              notificar(mensajeError(err), 'error');
-            } finally {
-              setCargandoAdminLogin(false);
-            }
-          }} className="space-y-5">
-            <div>
-              <label className="text-[11px] font-bold text-stone-400 uppercase tracking-wide">Correo</label>
-              <div className="relative mt-1">
-                <i className="fa-solid fa-envelope absolute left-3 top-1/2 -translate-y-1/2 text-stone-400 text-sm"></i>
-                <input
-                  type="email"
-                  required
-                  placeholder="tu@correo.com"
-                  value={formAdminLogin.email}
-                  onChange={(e) => setFormAdminLogin({ ...formAdminLogin, email: e.target.value })}
-                  className="w-full bg-stone-100 border border-stone-200 focus:border-orange-500 outline-none rounded-xl pl-9 pr-3 py-2.5 text-sm text-stone-900 transition"
-                />
-              </div>
-            </div>
-            <div>
-              <label className="text-[11px] font-bold text-stone-400 uppercase tracking-wide">Contraseña</label>
-              <div className="relative mt-1">
-                <i className="fa-solid fa-lock absolute left-3 top-1/2 -translate-y-1/2 text-stone-400 text-sm"></i>
-                <input
-                  type="password"
-                  required
-                  value={formAdminLogin.password}
-                  onChange={(e) => setFormAdminLogin({ ...formAdminLogin, password: e.target.value })}
-                  className="w-full bg-stone-100 border border-stone-200 focus:border-orange-500 outline-none rounded-xl pl-9 pr-3 py-2.5 text-sm text-stone-900 transition"
-                />
-              </div>
-            </div>
-            <button
-              type="submit"
-              disabled={cargandoAdminLogin}
-              className="w-full py-3.5 bg-stone-900 hover:bg-stone-800 text-white font-black text-sm uppercase rounded-full transition shadow-lg shadow-stone-900/30 disabled:opacity-50"
-            >
-              {cargandoAdminLogin ? 'Verificando...' : 'Ingresar'}
-            </button>
-          </form>
         )}
 
         {rutaAdmin && (

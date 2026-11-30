@@ -215,8 +215,6 @@ const ES_RUTA_ADMIN = typeof window !== 'undefined' && esRutaAdmin(window.locati
 
       // --- Panel de Administrador (super-admin, separado de las bodegas) ---
       const [adminSesion, setAdminSesion] = useState(null);
-      const [formAdminLogin, setFormAdminLogin] = useState({ email: '', password: '' });
-      const [cargandoAdminLogin, setCargandoAdminLogin] = useState(false);
       const [bodegasAdmin, setBodegasAdmin] = useState([]);
       const [cargandoBodegasAdmin, setCargandoBodegasAdmin] = useState(false);
       const [formNuevaBodega, setFormNuevaBodega] = useState({ correo: '', nombreBodega: '', nombreDueno: '', dias: '30', telefono: '', planId: '', monto: '', medio: 'yape', mostrarCatalogoMaestro: true, permitirSubirFotos: true, rubro: 'bodega' });
@@ -1671,8 +1669,7 @@ const ES_RUTA_ADMIN = typeof window !== 'undefined' && esRutaAdmin(window.locati
 
       if (!sesion) {
         return <PantallaLogin {...{
-          authTab, cargandoAdminLogin, formAdminLogin, kgSyncDelayRef, notificar, revelarLogin,
-          sbClient, setAdminSesion, setCargandoAdminLogin, setFormAdminLogin, toast,
+          authTab, kgSyncDelayRef, revelarLogin, sbClient, toast,
           rutaAdmin: ES_RUTA_ADMIN, sinAccesoAdmin
         }} />;
       }
