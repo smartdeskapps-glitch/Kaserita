@@ -22,7 +22,7 @@ async function capturar(port,conSesion){const b=await chromium.launch();const ct
  else{await p.waitForSelector('input[placeholder*="scanea"]',{timeout:90000});await foto('catalogo');
   const c=p.locator('.kc.kc-pos');for(let i=0;i<3;i++)await c.nth(i).click();await foto('carrito');
   await p.fill('input[placeholder*="scanea"]','leche');await foto('busqueda');await p.fill('input[placeholder*="scanea"]','');
-  const abrir=async(t)=>{await p.locator('button[aria-label="Más opciones"]').first().dispatchEvent('click');await p.waitForTimeout(300);await foto('menu');const i=p.locator('input[placeholder="Buscar una opción..."]').first();await i.fill(t);await i.press('Enter');};
+  const abrir=async(t)=>{await p.locator('button[aria-label="Menú"]').first().dispatchEvent('click');await p.waitForTimeout(300);await foto('menu');const i=p.locator('input[placeholder="Buscar una opción..."]').first();await i.fill(t);await i.press('Enter');};
   for(const t of ['Fiados','Combos','Registrar merma','Cajeros y Empleados','Dashboard de Ventas','Abrir Turno']){await abrir(t);await foto('v:'+t);await p.keyboard.press('Escape');await p.waitForTimeout(300);await p.keyboard.press('Escape');}
   await p.getByRole('button',{name:'Cobrar',exact:false}).last().click().catch(()=>{});await foto('cobro');}
  await b.close();return fotos;}
