@@ -26,6 +26,7 @@ export default defineConfig({
       input: {
         inicio: resolve(__dirname, 'index.html'),
         pos: resolve(__dirname, 'pos.html'),
+        admin: resolve(__dirname, 'admin.html'),
         registro: resolve(__dirname, 'registro.html'),
         privacidad: resolve(__dirname, 'privacidad.html'),
         terminos: resolve(__dirname, 'terminos.html'),

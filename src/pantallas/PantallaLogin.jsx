@@ -2,12 +2,36 @@
 // Extraído de src/main.jsx: mismo JSX; recibe por props lo que usa del POS.
 import React from 'react';
 import { mensajeError } from '../pos/utilidades.js';
-import { CLAVE_ENTRAR_ADMIN } from '../lib/sesion.js';
 
 export default function PantallaLogin({
   authTab, cargandoAdminLogin, formAdminLogin, kgSyncDelayRef, notificar, revelarLogin,
-  sbClient, setAdminSesion, setAuthTab, setCargandoAdminLogin, setFormAdminLogin, toast
+  sbClient, setAdminSesion, setCargandoAdminLogin, setFormAdminLogin, toast,
+  rutaAdmin, sinAccesoAdmin
 }) {
+  // /admin con una sesión de Google que no es de super_admins: aviso, sin cerrar la sesión.
+  if (sinAccesoAdmin) {
+    return (
+      <div className="min-h-dvh bg-stone-50 flex items-center justify-center px-5 select-none">
+        <div className="w-full max-w-md bg-white rounded-3xl shadow-2xl p-8 space-y-5 text-center">
+          <div className="mx-auto w-12 h-12 rounded-full bg-rose-50 text-rose-500 flex items-center justify-center text-xl">
+            <i className="fa-solid fa-shield-halved"></i>
+          </div>
+          <h2 className="text-xl font-black text-stone-900">Esta cuenta no tiene acceso de administrador</h2>
+          <p className="text-xs text-stone-500">Este panel es solo para el administrador de Kaserita. Tu sesión sigue abierta en el POS.</p>
+          <div className="flex flex-col gap-2.5">
+            <a href="/pos" className="w-full py-3 bg-stone-900 hover:bg-stone-800 text-white font-black text-sm rounded-full transition">Ir al POS</a>
+            <button
+              type="button"
+              onClick={() => { Promise.resolve(sbClient.auth.signOut({ scope: 'local' })).catch(() => {}).finally(() => window.location.reload()); }}
+              className="text-xs text-stone-500 hover:text-orange-600 font-semibold"
+            >
+              Cerrar sesión y entrar con otra cuenta
+            </button>
+          </div>
+        </div>
+      </div>
+    );
+  }
   return (
     <div className="min-h-dvh bg-stone-50 flex flex-col md:flex-row select-none">
       {toast.visible && (
@@ -67,10 +91,7 @@ export default function PantallaLogin({
           <div className="space-y-5">
             <button
               type="button"
-              onClick={() => {
-                try { sessionStorage.setItem(CLAVE_ENTRAR_ADMIN, '1'); } catch (e) { /* sin sessionStorage: entra al POS como siempre */ }
-                sbClient.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: window.location.origin + '/pos', queryParams: { prompt: 'select_account' } } });
-              }}
+              onClick={() => sbClient.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: window.location.origin + '/admin', queryParams: { prompt: 'select_account' } } })}
               className="w-full py-3 border-2 border-stone-200 hover:border-stone-300 text-stone-700 font-bold text-sm rounded-full transition flex items-center justify-center gap-2.5"
             >
               <svg viewBox="0 0 48 48" style={{ width: 16, height: 16 }}>
@@ -145,17 +166,13 @@ export default function PantallaLogin({
           </form>
         )}
 
-        <div className="pt-2 border-t border-stone-100 flex items-center justify-center gap-2.5 text-xs">
-          {authTab === 'login' ? (
-            <button type="button" onClick={() => setAuthTab('admin')} className="px-3 py-1.5 rounded-full bg-stone-100 hover:bg-stone-200 text-stone-500 font-semibold transition">
-              <i className="fa-solid fa-shield-halved mr-1"></i> Panel Administrador
-            </button>
-          ) : (
-            <button type="button" onClick={() => setAuthTab('login')} className="text-stone-500 hover:text-orange-600 font-semibold">
-              <i className="fa-solid fa-arrow-left mr-1"></i> Volver
-            </button>
-          )}
-        </div>
+        {rutaAdmin && (
+          <div className="pt-2 border-t border-stone-100 flex items-center justify-center gap-2.5 text-xs">
+            <a href="/pos" className="text-stone-500 hover:text-orange-600 font-semibold">
+              <i className="fa-solid fa-arrow-left mr-1"></i> Ir al POS
+            </a>
+          </div>
+        )}
         </div>
       </div>
     </div>

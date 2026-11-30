@@ -1,5 +1,22 @@
 import { describe, it, expect } from 'vitest';
-import { claveAuthSupabase, puedeUsarSesionGuardada, debeReintentar, PAUSAS_REINTENTO_SESION } from './sesion.js';
+import { claveAuthSupabase, puedeUsarSesionGuardada, debeReintentar, PAUSAS_REINTENTO_SESION, esRutaAdmin } from './sesion.js';
+
+describe('esRutaAdmin', () => {
+  it('reconoce /admin, /admin/ y /admin.html', () => {
+    expect(esRutaAdmin('/admin')).toBe(true);
+    expect(esRutaAdmin('/admin/')).toBe(true);
+    expect(esRutaAdmin('/admin.html')).toBe(true);
+  });
+  it('no confunde otras rutas', () => {
+    expect(esRutaAdmin('/pos')).toBe(false);
+    expect(esRutaAdmin('/')).toBe(false);
+    expect(esRutaAdmin('/administrador')).toBe(false);
+    expect(esRutaAdmin('/admin/otra')).toBe(false);
+    expect(esRutaAdmin('/pos/admin')).toBe(false);
+    expect(esRutaAdmin(undefined)).toBe(false);
+    expect(esRutaAdmin('')).toBe(false);
+  });
+});
 
 describe('claveAuthSupabase', () => {
   it('arma la llave con el id del proyecto', () => {

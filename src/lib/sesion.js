@@ -26,7 +26,7 @@ export const puedeUsarSesionGuardada = (guardadaSupabase, copia) => {
 export const PAUSAS_REINTENTO_SESION = [0, 700, 1800, 3500];
 export const debeReintentar = (estado, enLinea) => estado === 'error' && enLinea !== false;
 
-// Marca (sessionStorage) que deja la pantalla de login antes de redirigir a Google cuando
-// se elige "Panel Administrador": al volver, el arranque comprueba si la cuenta es
-// superadmin y, si lo es, abre el panel en vez del POS.
-export const CLAVE_ENTRAR_ADMIN = 'kz_entrar_admin';
+// ¿La página abierta es el panel de administración (/admin)? Es la misma app que /pos,
+// pero solo deja entrar a cuentas de super_admins (ver admin.html y el arranque en
+// src/main.jsx). Acepta "/admin", "/admin/" y "/admin.html" (servidor local).
+export const esRutaAdmin = (pathname) => /^\/admin(\.html|\/)?$/.test(String(pathname || ''));

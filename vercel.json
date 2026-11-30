@@ -54,6 +54,7 @@
   ],
   "rewrites": [
     { "source": "/pos", "destination": "/pos.html" },
+    { "source": "/admin", "destination": "/admin.html" },
     { "source": "/manual", "destination": "/manual/index.html" },
     { "source": "/registro", "destination": "/registro.html" },
     { "source": "/privacidad", "destination": "/privacidad.html" },

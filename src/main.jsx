@@ -6,7 +6,7 @@ import { fechaHoyISO, comprimirFotoProducto, CATEGORIAS_FALLBACK } from './Panel
 import { iniciarMonitoreo, reportarError } from './monitoreo.js';
 import { evitarZoomEnCampos } from './lib/movil.js';
 import { useBotonAtras } from './lib/atras.js';
-import { claveAuthSupabase, puedeUsarSesionGuardada, debeReintentar, PAUSAS_REINTENTO_SESION, CLAVE_ENTRAR_ADMIN } from './lib/sesion.js';
+import { claveAuthSupabase, puedeUsarSesionGuardada, debeReintentar, PAUSAS_REINTENTO_SESION, esRutaAdmin } from './lib/sesion.js';
 import { BODEGA_DEMO_ID, mensajeError } from './pos/utilidades.js';
 import { PRODUCTOS_SEMILLA } from './pos/demo.js';
 import useCuentasPorPagar from './pos/useCuentasPorPagar.js';
@@ -46,6 +46,9 @@ import DialogosGenericos from './pantallas/DialogosGenericos.jsx';
 import PantallaCuentaVencida from './pantallas/PantallaCuentaVencida.jsx';
 import PantallaLogin from './pantallas/PantallaLogin.jsx';
 import PantallaAdmin from './pantallas/PantallaAdmin.jsx';
+
+// /admin (admin.html) es esta misma app, pero solo para cuentas de super_admins.
+const ES_RUTA_ADMIN = typeof window !== 'undefined' && esRutaAdmin(window.location.pathname);
 
 
 
@@ -205,7 +208,9 @@ import PantallaAdmin from './pantallas/PantallaAdmin.jsx';
       }, [verificandoSesion]);
 
       // --- Auth Form ---
-      const [authTab, setAuthTab] = useState('login');
+      const [authTab] = useState(ES_RUTA_ADMIN ? 'admin' : 'login');
+      // En /admin: hay sesión de Google, pero la cuenta no es de super_admins.
+      const [sinAccesoAdmin, setSinAccesoAdmin] = useState(false);
       // Los dueños entran solo con Google (ya no existe el ingreso con DNI + PIN).
 
       // --- Panel de Administrador (super-admin, separado de las bodegas) ---
@@ -1157,19 +1162,12 @@ import PantallaAdmin from './pantallas/PantallaAdmin.jsx';
             const guardada = leerJSON(claveAuth);
             return errSesion && guardada && guardada.refresh_token ? { estado: 'error' } : { estado: 'sin-sesion' };
           }
-          // Entrada al panel de administrador con Google: la pantalla de login deja esta
-          // marca antes de redirigir. Se consume solo con una respuesta clara (si falla la
-          // red, el reintento todavía la encuentra). Quien no es superadmin sale de la
-          // sesión, igual que con el acceso por contraseña.
-          let quiereAdmin = false;
-          try { quiereAdmin = sessionStorage.getItem(CLAVE_ENTRAR_ADMIN) === '1'; } catch (e) { /* sin sessionStorage */ }
-          if (quiereAdmin) {
+          // Página /admin (admin.html): solo entra quien está en super_admins, aunque esa cuenta
+          // también sea dueña de una bodega. Quien no lo es ve un aviso y conserva su sesión.
+          if (ES_RUTA_ADMIN) {
             const { data: adminGoogle, error: errAdminGoogle } = await limiteArranque(sbClient.from('super_admins').select('*').eq('auth_id', session.user.id).maybeSingle());
             if (errAdminGoogle) return { estado: 'error' };
-            try { sessionStorage.removeItem(CLAVE_ENTRAR_ADMIN); } catch (e) { /* nada */ }
-            if (adminGoogle) return { estado: 'admin', admin: adminGoogle };
-            try { await sbClient.auth.signOut(); } catch (e) { /* ya se cae con la sesión */ }
-            return { estado: 'sin-acceso-admin' };
+            return adminGoogle ? { estado: 'admin', admin: adminGoogle } : { estado: 'sin-acceso-admin' };
           }
           // maybeSingle (no single): una sesión guardada puede ser la del
           // super-admin, que no tiene fila en "usuarios" -- eso es
@@ -1223,7 +1221,7 @@ import PantallaAdmin from './pantallas/PantallaAdmin.jsx';
             setAdminSesion(r.admin);
             notificar(`Bienvenido, ${r.admin.nombre || 'Administrador'}.`, 'success');
           } else if (r.estado === 'sin-acceso-admin') {
-            notificar('Esta cuenta no tiene acceso de administrador.', 'error');
+            setSinAccesoAdmin(true);
           } else if (r.estado === 'sin-suscripcion') {
             // Cuenta de Google que nunca compró ninguna bodega: no la dejamos en
             // un login que no explica nada: la mandamos a activar su bodega,
@@ -1232,7 +1230,8 @@ import PantallaAdmin from './pantallas/PantallaAdmin.jsx';
             notificar('Esta cuenta no tiene ninguna suscripción activa. Te llevamos a activar tu negocio...', 'error');
             setTimeout(() => { window.location.href = '/registro'; }, 1800);
             return;
-          } else if (r.estado === 'error') {
+          } else if (r.estado === 'error' && !ES_RUTA_ADMIN) {
+            // (En /admin nunca se abre el POS con una sesión guardada.)
             const copia = leerJSON(CLAVE_SESION_COPIA);
             if (puedeUsarSesionGuardada(leerJSON(claveAuth), copia)) {
               setSesion({ usuario: copia.usuario, bodega: copia.bodega });
@@ -1673,7 +1672,8 @@ import PantallaAdmin from './pantallas/PantallaAdmin.jsx';
       if (!sesion) {
         return <PantallaLogin {...{
           authTab, cargandoAdminLogin, formAdminLogin, kgSyncDelayRef, notificar, revelarLogin,
-          sbClient, setAdminSesion, setAuthTab, setCargandoAdminLogin, setFormAdminLogin, toast
+          sbClient, setAdminSesion, setCargandoAdminLogin, setFormAdminLogin, toast,
+          rutaAdmin: ES_RUTA_ADMIN, sinAccesoAdmin
         }} />;
       }
 
