@@ -3,7 +3,6 @@
 import { efectivoEntrante, desgloseMediosPago, totalConteo, diferenciaArqueo } from '../lib/arqueo.js';
 import { useEffect } from 'react';
 import { mensajeError, generarUUID, asegurarJsPDF, formatoFechaHoraBoleta } from './utilidades.js';
-import { fechaHoyISO, fechaISOLocal } from '../PanelAdminCompartido.jsx';
 import { antiguedadTurno } from '../lib/turnos.js';
 import { reportarFallo } from '../monitoreo.js';
 import { detalleComboTicket } from '../lib/combos.js';
@@ -16,15 +15,13 @@ export default function useCajaYCobro({
   modalTurno, montoApertura, montoConteoEfectivo, montoDescuento, montoMixtoOtro,
   montoMixtoRecibido, montoRecibido, notificar, pedidosCargadosAlCarrito, pedirConfirmacion,
   refrescarProductosPorId, registrarVentaAtomica, reiniciarClienteYMedioPago, sbClient,
-  sesion, setArqueoEsperado, setAtajoCierres, setAvisoTurnoViejo, setBarberoVentaId,
-  setCajasAbiertasAviso, setCajeroSeleccionado, setCampoTeclado, setCargandoCierres,
-  setCarrito, setCierreAlRetomar, setCierreDetalle, setCierresCaja, setClienteActual,
+  sesion, setArqueoEsperado, setAvisoTurnoViejo, setBarberoVentaId,
+  setCajasAbiertasAviso, setCajeroSeleccionado, setCampoTeclado, setCarrito, setCierreAlRetomar, setClienteActual,
   setClientesLista, setConteoAbierto, setConteoEfectivo, setDescuentoTipo, setDescuentoValor,
-  setFechaFinCierres, setFechaInicioCierres, setModalCierreCaja, setModalHistorialCierres,
-  setModalNuevoCliente, setModalTurno, setMontoConteoEfectivo, setMontoMixtoOtro,
+  setModalCierreCaja, setModalNuevoCliente, setModalTurno, setMontoConteoEfectivo, setMontoMixtoOtro,
   setMontoMixtoRecibido, setMontoRecibido, setMostrarPago, setMostrarResumenMobile,
   setPedidosCargadosAlCarrito, setPedidosRetirar, setProcesandoVenta, setProductos,
-  setResumenCierre, setSoloConDiferenciaCierres, setTurnoActivo, setUltimoCierre,
+  setResumenCierre, setTurnoActivo, setUltimoCierre,
   setVentaCompletada, totalConDescuento, totalVenta, turnoActivo, usuarioActivo,
   ventasDemoRef, ventasPendientesSync, verificarSesionVigente
 }) {
@@ -216,60 +213,6 @@ export default function useCajaYCobro({
     setTurnoActivo(null);
     setMontoConteoEfectivo('');
     setConteoEfectivo({});
-  };
-
-  // Historial de turnos ya cerrados (arqueos pasados).
-  const cargarHistorialCierresPorRango = async (desde, hasta) => {
-    if (!sbClient || !bodegaId) return;
-    setCargandoCierres(true);
-    try {
-      const inicio = new Date(`${desde}T00:00:00`);
-      const fin = new Date(`${hasta}T23:59:59.999`);
-      const { data, error } = await sbClient
-        .from('turnos_caja')
-        .select('*, cajeros(nombre)')
-        .eq('bodega_id', bodegaId)
-        .not('fecha_cierre', 'is', null)
-        .gte('fecha_cierre', inicio.toISOString())
-        .lte('fecha_cierre', fin.toISOString())
-        .order('fecha_cierre', { ascending: false })
-        .limit(200);
-      if (error) throw error;
-      setCierresCaja(data || []);
-    } catch (err) {
-      notificar(mensajeError(err, 'No se pudo cargar el historial de cierres'), 'error');
-    } finally {
-      setCargandoCierres(false);
-    }
-  };
-
-  const abrirHistorialCierres = () => {
-    const hoy = fechaHoyISO();
-    const hace30dias = new Date();
-    hace30dias.setDate(hace30dias.getDate() - 29);
-    const desde = fechaISOLocal(hace30dias);
-    setFechaInicioCierres(desde);
-    setFechaFinCierres(hoy);
-    setAtajoCierres('30dias');
-    setSoloConDiferenciaCierres(false);
-    setCierreDetalle(null);
-    setModalHistorialCierres(true);
-    cargarHistorialCierresPorRango(desde, hoy);
-  };
-
-  // Atajos de fecha del historial de cierres: Hoy, 7 días, 30 días o fechas a elección.
-  const elegirAtajoCierres = (id) => {
-    setAtajoCierres(id);
-    setCierreDetalle(null);
-    if (id === 'fechas') return;
-    const hoy = new Date();
-    const hasta = fechaISOLocal(hoy);
-    const atras = new Date(hoy);
-    atras.setDate(atras.getDate() - (id === 'hoy' ? 0 : id === '7dias' ? 6 : 29));
-    const desde = fechaISOLocal(atras);
-    setFechaInicioCierres(desde);
-    setFechaFinCierres(hasta);
-    cargarHistorialCierresPorRango(desde, hasta);
   };
 
   // Turno activo check -- cada cajero puede tener su propia caja
@@ -1046,9 +989,9 @@ export default function useCajaYCobro({
   };
 
   return {
-    abrirCajaNueva, abrirCierreCaja, abrirHistorialCierres, cambiarConteo,
-    cargarHistorialCierresPorRango, confirmarCierreConArqueo, consultarTurnosAbiertos,
-    elegirAtajoCierres, enviarBoletaWhatsApp, handleAbrirTurno, handleCobrar,
+    abrirCajaNueva, abrirCierreCaja, cambiarConteo,
+    confirmarCierreConArqueo, consultarTurnosAbiertos,
+    enviarBoletaWhatsApp, handleAbrirTurno, handleCobrar,
     retomarTurnoViejo, unirseACaja, verificarTurno
   };
 }

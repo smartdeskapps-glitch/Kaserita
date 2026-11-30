@@ -1,47 +1,25 @@
 // Historiales: cierres de caja y tomas de inventario.
 // Extraído de src/main.jsx: mismo JSX; recibe por props lo que usa del POS.
 import React, { Suspense } from 'react';
-import { HistorialCierres, HistorialInventario } from '../pos/perezosos.js';
-import { formatoSoles } from '../pos/utilidades.js';
+import ModalHistorialCierres from './ModalHistorialCierres.jsx';
+import { HistorialInventario } from '../pos/perezosos.js';
 import { FiltroFechasRapido, PestanasModal } from '../pos/componentes.jsx';
 
 export default function VentanasHistoriales({
-  abrirHistorialDelDia, abrirTomaInventario, atajoCierres, cargandoCierres,
-  cargandoHistorialInventario, cargarHistorialCierresPorRango,
-  cargarHistorialInventarioPorRango, cierreDetalle, cierresCaja, elegirAtajoCierres,
-  etiquetaDiaHistorial, fechaFinCierres, fechaFinHistInventario, fechaInicioCierres,
-  fechaInicioHistInventario, historialInventarioAgrupado, historialInventarioBusqueda,
-  historialInventarioSoloDif, listaCajeros, modalHistorialCierres, modalHistorialInventario,
-  setCierreDetalle, setFechaFinCierres, setFechaFinHistInventario, setFechaInicioCierres,
+  abrirHistorialDelDia, abrirTomaInventario, bodegaId, cargandoHistorialInventario,
+  cargarHistorialInventarioPorRango, etiquetaDiaHistorial, fechaFinHistInventario, fechaInicioHistInventario,
+  historialInventarioAgrupado, historialInventarioBusqueda, historialInventarioSoloDif, listaCajeros,
+  modalHistorialCierres, modalHistorialInventario, notificar, sbClient, setFechaFinHistInventario,
   setFechaInicioHistInventario, setHistorialInventarioBusqueda, setHistorialInventarioSoloDif,
-  setModalHistorialCierres, setModalHistorialInventario, setSoloConDiferenciaCierres,
-  soloConDiferenciaCierres
+  setModalHistorialCierres, setModalHistorialInventario
 }) {
   return (
     <>
       {modalHistorialCierres && (
-        <Suspense fallback={null}>
-          <HistorialCierres
-            abrirHistorialDelDia={abrirHistorialDelDia}
-            atajoCierres={atajoCierres}
-            cargandoCierres={cargandoCierres}
-            cargarHistorialCierresPorRango={cargarHistorialCierresPorRango}
-            cierreDetalle={cierreDetalle}
-            cierresCaja={cierresCaja}
-            elegirAtajoCierres={elegirAtajoCierres}
-            etiquetaDiaHistorial={etiquetaDiaHistorial}
-            fechaFinCierres={fechaFinCierres}
-            fechaInicioCierres={fechaInicioCierres}
-            formatoSoles={formatoSoles}
-            modalHistorialCierres={modalHistorialCierres}
-            setCierreDetalle={setCierreDetalle}
-            setFechaFinCierres={setFechaFinCierres}
-            setFechaInicioCierres={setFechaInicioCierres}
-            setModalHistorialCierres={setModalHistorialCierres}
-            setSoloConDiferenciaCierres={setSoloConDiferenciaCierres}
-            soloConDiferenciaCierres={soloConDiferenciaCierres}
-          />
-        </Suspense>
+        <ModalHistorialCierres
+          {...{ abrirHistorialDelDia, bodegaId, etiquetaDiaHistorial, notificar, sbClient }}
+          cerrar={() => setModalHistorialCierres(false)}
+        />
       )}
 
       {/* Modal: Historial de Toma de Inventario -- comparar, producto por

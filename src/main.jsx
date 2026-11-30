@@ -468,13 +468,6 @@ const ES_RUTA_ADMIN = typeof window !== 'undefined' && esRutaAdmin(window.locati
       // modal de cierre (antes de que el cajero cuente e ingrese el monto).
       const [arqueoEsperado, setArqueoEsperado] = useState(null);
       const [modalHistorialCierres, setModalHistorialCierres] = useState(false);
-      const [cierresCaja, setCierresCaja] = useState([]);
-      const [cargandoCierres, setCargandoCierres] = useState(false);
-      const [fechaInicioCierres, setFechaInicioCierres] = useState('');
-      const [atajoCierres, setAtajoCierres] = useState('30dias'); // hoy | 7dias | 30dias | fechas
-      const [soloConDiferenciaCierres, setSoloConDiferenciaCierres] = useState(false);
-      const [cierreDetalle, setCierreDetalle] = useState(null); // turno cuyo detalle se ve
-      const [fechaFinCierres, setFechaFinCierres] = useState('');
 
       // --- Carrito & Ventas en Espera (Park Sales) ---
       // El carrito se guarda en localStorage en cada cambio y se recupera al
@@ -1523,9 +1516,9 @@ const ES_RUTA_ADMIN = typeof window !== 'undefined' && esRutaAdmin(window.locati
 
       // ARQUEO Y CIERRE DE CAJA  ->  ./pos/useCajaYCobro.js
       const {
-        abrirCajaNueva, abrirCierreCaja, abrirHistorialCierres, cambiarConteo,
-        cargarHistorialCierresPorRango, confirmarCierreConArqueo, consultarTurnosAbiertos,
-        elegirAtajoCierres, enviarBoletaWhatsApp, handleAbrirTurno, handleCobrar,
+        abrirCajaNueva, abrirCierreCaja, cambiarConteo,
+        confirmarCierreConArqueo, consultarTurnosAbiertos,
+        enviarBoletaWhatsApp, handleAbrirTurno, handleCobrar,
         retomarTurnoViejo, unirseACaja, verificarTurno
       } = useCajaYCobro({
         arqueoEsperado, avisoTurnoViejo, barberoVentaId, bodegaDireccion, bodegaId, bodegaNombre,
@@ -1535,18 +1528,18 @@ const ES_RUTA_ADMIN = typeof window !== 'undefined' && esRutaAdmin(window.locati
         modalTurno, montoApertura, montoConteoEfectivo, montoDescuento, montoMixtoOtro,
         montoMixtoRecibido, montoRecibido, notificar, pedidosCargadosAlCarrito, pedirConfirmacion,
         refrescarProductosPorId, registrarVentaAtomica, reiniciarClienteYMedioPago, sbClient,
-        sesion, setArqueoEsperado, setAtajoCierres, setAvisoTurnoViejo, setBarberoVentaId,
-        setCajasAbiertasAviso, setCajeroSeleccionado, setCampoTeclado, setCargandoCierres,
-        setCarrito, setCierreAlRetomar, setCierreDetalle, setCierresCaja, setClienteActual,
+        sesion, setArqueoEsperado, setAvisoTurnoViejo, setBarberoVentaId,
+        setCajasAbiertasAviso, setCajeroSeleccionado, setCampoTeclado, setCarrito, setCierreAlRetomar, setClienteActual,
         setClientesLista, setConteoAbierto, setConteoEfectivo, setDescuentoTipo, setDescuentoValor,
-        setFechaFinCierres, setFechaInicioCierres, setModalCierreCaja, setModalHistorialCierres,
-        setModalNuevoCliente, setModalTurno, setMontoConteoEfectivo, setMontoMixtoOtro,
+        setModalCierreCaja, setModalNuevoCliente, setModalTurno, setMontoConteoEfectivo, setMontoMixtoOtro,
         setMontoMixtoRecibido, setMontoRecibido, setMostrarPago, setMostrarResumenMobile,
         setPedidosCargadosAlCarrito, setPedidosRetirar, setProcesandoVenta, setProductos,
-        setResumenCierre, setSoloConDiferenciaCierres, setTurnoActivo, setUltimoCierre,
+        setResumenCierre, setTurnoActivo, setUltimoCierre,
         setVentaCompletada, totalConDescuento, totalVenta, turnoActivo, usuarioActivo,
         ventasDemoRef, ventasPendientesSync, verificarSesionVigente
       });
+
+      const abrirHistorialCierres = () => setModalHistorialCierres(true);
 
       // IMPRESIÓN DIRECTA POR BLUETOOTH (ticketera térmica)  ->  ./pos/useImpresoraBluetooth.js
       const {
@@ -1785,16 +1778,13 @@ const ES_RUTA_ADMIN = typeof window !== 'undefined' && esRutaAdmin(window.locati
           }} />
 
           <VentanasHistoriales {...{
-            abrirHistorialDelDia, abrirTomaInventario, atajoCierres, cargandoCierres,
-            cargandoHistorialInventario, cargarHistorialCierresPorRango,
-            cargarHistorialInventarioPorRango, cierreDetalle, cierresCaja, elegirAtajoCierres,
-            etiquetaDiaHistorial, fechaFinCierres, fechaFinHistInventario, fechaInicioCierres,
+            abrirHistorialDelDia, abrirTomaInventario, bodegaId, cargandoHistorialInventario,
+            cargarHistorialInventarioPorRango, etiquetaDiaHistorial, fechaFinHistInventario,
             fechaInicioHistInventario, historialInventarioAgrupado, historialInventarioBusqueda,
             historialInventarioSoloDif, listaCajeros, modalHistorialCierres, modalHistorialInventario,
-            setCierreDetalle, setFechaFinCierres, setFechaFinHistInventario, setFechaInicioCierres,
-            setFechaInicioHistInventario, setHistorialInventarioBusqueda, setHistorialInventarioSoloDif,
-            setModalHistorialCierres, setModalHistorialInventario, setSoloConDiferenciaCierres,
-            soloConDiferenciaCierres
+            notificar, sbClient, setFechaFinHistInventario, setFechaInicioHistInventario,
+            setHistorialInventarioBusqueda, setHistorialInventarioSoloDif, setModalHistorialCierres,
+            setModalHistorialInventario
           }} />
 
           <VentanasAdministracion {...{
