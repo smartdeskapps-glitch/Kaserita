@@ -25,3 +25,8 @@ export const puedeUsarSesionGuardada = (guardadaSupabase, copia) => {
 // no se reintenta: se pasa directo a la última sesión guardada.
 export const PAUSAS_REINTENTO_SESION = [0, 700, 1800, 3500];
 export const debeReintentar = (estado, enLinea) => estado === 'error' && enLinea !== false;
+
+// Marca (sessionStorage) que deja la pantalla de login antes de redirigir a Google cuando
+// se elige "Panel Administrador": al volver, el arranque comprueba si la cuenta es
+// superadmin y, si lo es, abre el panel en vez del POS.
+export const CLAVE_ENTRAR_ADMIN = 'kz_entrar_admin';

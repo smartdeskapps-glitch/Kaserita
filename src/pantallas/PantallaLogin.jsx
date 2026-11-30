@@ -2,6 +2,7 @@
 // Extraído de src/main.jsx: mismo JSX; recibe por props lo que usa del POS.
 import React from 'react';
 import { mensajeError } from '../pos/utilidades.js';
+import { CLAVE_ENTRAR_ADMIN } from '../lib/sesion.js';
 
 export default function PantallaLogin({
   authTab, cargandoAdminLogin, formAdminLogin, kgSyncDelayRef, notificar, revelarLogin,
@@ -41,7 +42,7 @@ export default function PantallaLogin({
         >
           <div className="text-center space-y-1">
             <h2 className="text-xl font-black text-stone-900">{authTab === 'admin' ? 'Panel de Administrador' : '¡Bienvenido de nuevo!'}</h2>
-            <p className="text-xs text-stone-500">{authTab === 'admin' ? 'Ingresa con tu cuenta de administrador' : 'Ingresa con tu cuenta de Google para continuar'}</p>
+            <p className="text-xs text-stone-500">{authTab === 'admin' ? 'Ingresa con tu cuenta de Google de administrador' : 'Ingresa con tu cuenta de Google para continuar'}</p>
           </div>
 
           {authTab === 'login' && (
@@ -59,6 +60,28 @@ export default function PantallaLogin({
               </svg>
               Continuar con Google
             </button>
+          </div>
+        )}
+
+        {authTab === 'admin' && (
+          <div className="space-y-5">
+            <button
+              type="button"
+              onClick={() => {
+                try { sessionStorage.setItem(CLAVE_ENTRAR_ADMIN, '1'); } catch (e) { /* sin sessionStorage: entra al POS como siempre */ }
+                sbClient.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: window.location.origin + '/pos', queryParams: { prompt: 'select_account' } } });
+              }}
+              className="w-full py-3 border-2 border-stone-200 hover:border-stone-300 text-stone-700 font-bold text-sm rounded-full transition flex items-center justify-center gap-2.5"
+            >
+              <svg viewBox="0 0 48 48" style={{ width: 16, height: 16 }}>
+                <path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3c-1.6 4.7-6.1 8-11.3 8-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.1 8 3l5.7-5.7C34.6 6.1 29.6 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.7-.4-3.5z"/>
+                <path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.6 15.9 18.9 13 24 13c3.1 0 5.8 1.1 8 3l5.7-5.7C34.6 6.1 29.6 4 24 4c-7.4 0-13.8 4.2-17 10.3l-.7.4z"/>
+                <path fill="#4CAF50" d="M24 44c5.5 0 10.4-1.9 14.2-5.1l-6.6-5.4C29.6 35.3 27 36 24 36c-5.2 0-9.6-3.3-11.2-7.9l-6.6 5.1C9.9 39.5 16.4 44 24 44z"/>
+                <path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.3-2.2 4.2-4.1 5.5l6.6 5.4C41.6 35.6 44 30.2 44 24c0-1.3-.1-2.7-.4-3.5z"/>
+              </svg>
+              Continuar con Google
+            </button>
+            <p className="text-center text-[11px] text-stone-400 uppercase tracking-wide">o con contraseña (respaldo)</p>
           </div>
         )}
 

@@ -6,7 +6,7 @@ import { fechaHoyISO, comprimirFotoProducto, CATEGORIAS_FALLBACK } from './Panel
 import { iniciarMonitoreo, reportarError } from './monitoreo.js';
 import { evitarZoomEnCampos } from './lib/movil.js';
 import { useBotonAtras } from './lib/atras.js';
-import { claveAuthSupabase, puedeUsarSesionGuardada, debeReintentar, PAUSAS_REINTENTO_SESION } from './lib/sesion.js';
+import { claveAuthSupabase, puedeUsarSesionGuardada, debeReintentar, PAUSAS_REINTENTO_SESION, CLAVE_ENTRAR_ADMIN } from './lib/sesion.js';
 import { BODEGA_DEMO_ID, mensajeError } from './pos/utilidades.js';
 import { PRODUCTOS_SEMILLA } from './pos/demo.js';
 import useCuentasPorPagar from './pos/useCuentasPorPagar.js';
@@ -1157,6 +1157,20 @@ import PantallaAdmin from './pantallas/PantallaAdmin.jsx';
             const guardada = leerJSON(claveAuth);
             return errSesion && guardada && guardada.refresh_token ? { estado: 'error' } : { estado: 'sin-sesion' };
           }
+          // Entrada al panel de administrador con Google: la pantalla de login deja esta
+          // marca antes de redirigir. Se consume solo con una respuesta clara (si falla la
+          // red, el reintento todavía la encuentra). Quien no es superadmin sale de la
+          // sesión, igual que con el acceso por contraseña.
+          let quiereAdmin = false;
+          try { quiereAdmin = sessionStorage.getItem(CLAVE_ENTRAR_ADMIN) === '1'; } catch (e) { /* sin sessionStorage */ }
+          if (quiereAdmin) {
+            const { data: adminGoogle, error: errAdminGoogle } = await limiteArranque(sbClient.from('super_admins').select('*').eq('auth_id', session.user.id).maybeSingle());
+            if (errAdminGoogle) return { estado: 'error' };
+            try { sessionStorage.removeItem(CLAVE_ENTRAR_ADMIN); } catch (e) { /* nada */ }
+            if (adminGoogle) return { estado: 'admin', admin: adminGoogle };
+            try { await sbClient.auth.signOut(); } catch (e) { /* ya se cae con la sesión */ }
+            return { estado: 'sin-acceso-admin' };
+          }
           // maybeSingle (no single): una sesión guardada puede ser la del
           // super-admin, que no tiene fila en "usuarios" -- eso es
           // normal, no un error a mostrar en consola.
@@ -1184,9 +1198,9 @@ import PantallaAdmin from './pantallas/PantallaAdmin.jsx';
           // Sin fila en "usuarios" -- puede ser el super-admin (cuenta
           // aparte, sin bodega, ver más abajo) o una cuenta de Google
           // que nunca compró ninguna bodega.
-          const { data: esAdmin, error: errAdmin } = await limiteArranque(sbClient.from('super_admins').select('auth_id').eq('auth_id', session.user.id).maybeSingle());
+          const { data: esAdmin, error: errAdmin } = await limiteArranque(sbClient.from('super_admins').select('*').eq('auth_id', session.user.id).maybeSingle());
           if (errAdmin) return { estado: 'error' };
-          return { estado: esAdmin ? 'admin' : 'sin-suscripcion' };
+          return esAdmin ? { estado: 'admin', admin: esAdmin } : { estado: 'sin-suscripcion' };
         };
 
         (async () => {
@@ -1205,6 +1219,11 @@ import PantallaAdmin from './pantallas/PantallaAdmin.jsx';
           if (cancelado) return;
           if (r.estado === 'ok') {
             setSesion(r.sesion);
+          } else if (r.estado === 'admin') {
+            setAdminSesion(r.admin);
+            notificar(`Bienvenido, ${r.admin.nombre || 'Administrador'}.`, 'success');
+          } else if (r.estado === 'sin-acceso-admin') {
+            notificar('Esta cuenta no tiene acceso de administrador.', 'error');
           } else if (r.estado === 'sin-suscripcion') {
             // Cuenta de Google que nunca compró ninguna bodega: no la dejamos en
             // un login que no explica nada: la mandamos a activar su bodega,
