@@ -1,7 +1,7 @@
 // Sección del POS extraída de src/main.jsx (hook): mismo código, mismo orden de
 // hooks. Recibe lo que usa del resto del POS y devuelve lo que el resto usa.
 import { useState, useEffect, useCallback } from 'react';
-import { comprimirFotoProducto, generarSKU } from '../PanelAdminCompartido.jsx';
+import { comprimirFotoProducto, generarSKU, CACHE_FOTOS } from '../PanelAdminCompartido.jsx';
 import { mensajeError, datosFormularioDesdeProducto, generarCodigoInterno, normalizarCamposPack } from './utilidades.js';
 import { esMontoNoNegativo } from '../lib/validaciones.js';
 
@@ -53,7 +53,7 @@ export default function useInventarioInicial({
       const ruta = `${bodegaId}/${fila.id}.jpg`;
       const { error } = await sbClient.storage
         .from('Productos')
-        .upload(ruta, comprimida, { upsert: true, cacheControl: '3600', contentType: 'image/jpeg' });
+        .upload(ruta, comprimida, { upsert: true, cacheControl: CACHE_FOTOS, contentType: 'image/jpeg' });
       if (error) throw error;
       const { data } = sbClient.storage.from('Productos').getPublicUrl(ruta);
       actualizarFilaInventario(idx, 'foto_url', `${data.publicUrl}?t=${Date.now()}`);

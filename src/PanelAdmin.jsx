@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import { iniciales as inicialesDe } from './lib/nombres.js';
 import {
-  asegurarXLSX, generarSKU, fechaISOLocal, fechaHoyISO, comprimirFotoProducto,
+  asegurarXLSX, generarSKU, fechaISOLocal, fechaHoyISO, comprimirFotoProducto, CACHE_FOTOS,
   formatearBytes, CATEGORIAS_FALLBACK,
   normalizarCategoria, CATEGORIA_ESTILO_POR_NOMBRE_NORMALIZADO, CATEGORIA_ALIAS,
   categoriaDesdeTexto, FotoProducto, MiniInterruptor,
@@ -296,7 +296,7 @@ const RUBROS_NEGOCIO = [
           const ruta = `${modalFotosBodega.id}/${producto.id}.jpg`;
           const { error } = await sbClient.storage
             .from('Productos')
-            .upload(ruta, comprimida, { upsert: true, cacheControl: '3600', contentType: 'image/jpeg' });
+            .upload(ruta, comprimida, { upsert: true, cacheControl: CACHE_FOTOS, contentType: 'image/jpeg' });
           if (error) throw error;
           const { data } = sbClient.storage.from('Productos').getPublicUrl(ruta);
           const url = `${data.publicUrl}?t=${Date.now()}`;
@@ -526,7 +526,7 @@ const RUBROS_NEGOCIO = [
           const ruta = `maestro/${formMaestro.id}.jpg`;
           const { error } = await sbClient.storage
             .from('Productos')
-            .upload(ruta, comprimida, { upsert: true, cacheControl: '3600', contentType: 'image/jpeg' });
+            .upload(ruta, comprimida, { upsert: true, cacheControl: CACHE_FOTOS, contentType: 'image/jpeg' });
           if (error) throw error;
           const { data } = sbClient.storage.from('Productos').getPublicUrl(ruta);
           setFormMaestro((prev) => ({ ...prev, foto_url: `${data.publicUrl}?t=${Date.now()}` }));

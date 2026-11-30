@@ -240,9 +240,16 @@ const comprimirFotoProducto = (file, bodega) => {
   return comprimirImagenJPEG(file, perfil.maxKB, perfil.dimension, perfil);
 };
 
+// Cache (en segundos) con que se suben las fotos al bucket "Productos": un año. Es seguro porque
+// toda URL que se guarda lleva "?t=<Date.now()>" (o un nombre de archivo único), así que al cambiar
+// una foto cambia la URL y los dispositivos la bajan de nuevo. Si se guarda alguna URL de foto
+// SIN esa marca y se reemplaza el archivo (upsert), se verá la foto vieja hasta un año.
+const CACHE_FOTOS = '31536000';
+
 export {
   asegurarXLSX,
   generarSKU, fechaISOLocal, fechaHoyISO,
+  CACHE_FOTOS,
   comprimirImagenJPEG, comprimirFotoProducto, formatearBytes,
   PIN_MIN, PIN_MAX, PIN_MIN_DUENO, pinValido,
   CATEGORIA_ESTILO, CATEGORIAS_FALLBACK, normalizarCategoria,

@@ -4,7 +4,7 @@
 // funciones y efectos (cuando ya están completos).
 import { mensajeError, urlMapa, sonarAvisoPedidoNuevo } from './utilidades.js';
 import { IconoTrazo } from './componentes.jsx';
-import { comprimirImagenJPEG } from '../PanelAdminCompartido.jsx';
+import { comprimirImagenJPEG, CACHE_FOTOS } from '../PanelAdminCompartido.jsx';
 import { estadoAtencion } from '../lib/horario.js';
 import { useRef, useEffect } from 'react';
 
@@ -181,7 +181,7 @@ export default function usePedidosDelivery({
       const ruta = `${bodegaId}/delivery-logo.jpg`;
       const { error } = await sbClient.storage
         .from('Productos')
-        .upload(ruta, comprimida, { upsert: true, cacheControl: '3600', contentType: 'image/jpeg' });
+        .upload(ruta, comprimida, { upsert: true, cacheControl: CACHE_FOTOS, contentType: 'image/jpeg' });
       if (error) throw error;
       const { data } = sbClient.storage.from('Productos').getPublicUrl(ruta);
       setLogoUrlDelivery(`${data.publicUrl}?t=${Date.now()}`);

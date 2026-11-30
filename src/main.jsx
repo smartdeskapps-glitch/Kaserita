@@ -2,7 +2,7 @@ import React, { useState, useEffect, useRef, useMemo, useCallback } from 'react'
 import ReactDOM from 'react-dom/client';
 import { createClient } from '@supabase/supabase-js';
 import './index.css';
-import { fechaHoyISO, comprimirFotoProducto, CATEGORIAS_FALLBACK } from './PanelAdminCompartido.jsx';
+import { fechaHoyISO, comprimirFotoProducto, CATEGORIAS_FALLBACK, CACHE_FOTOS } from './PanelAdminCompartido.jsx';
 import { iniciarMonitoreo, reportarError } from './monitoreo.js';
 import { evitarZoomEnCampos } from './lib/movil.js';
 import { useBotonAtras } from './lib/atras.js';
@@ -604,7 +604,7 @@ const ES_RUTA_ADMIN = typeof window !== 'undefined' && esRutaAdmin(window.locati
           const ruta = `${bodegaId}/${productoEditando.id}.jpg`;
           const { error } = await sbClient.storage
             .from('Productos')
-            .upload(ruta, comprimida, { upsert: true, cacheControl: '3600', contentType: 'image/jpeg' });
+            .upload(ruta, comprimida, { upsert: true, cacheControl: CACHE_FOTOS, contentType: 'image/jpeg' });
           if (error) throw error;
           const { data } = sbClient.storage.from('Productos').getPublicUrl(ruta);
           setFormEditarProducto((prev) => ({ ...prev, foto_url: `${data.publicUrl}?t=${Date.now()}` }));
@@ -634,7 +634,7 @@ const ES_RUTA_ADMIN = typeof window !== 'undefined' && esRutaAdmin(window.locati
           const ruta = `${bodegaId}/${productoEditando.id}-extra-${Date.now()}.jpg`;
           const { error } = await sbClient.storage
             .from('Productos')
-            .upload(ruta, comprimida, { upsert: true, cacheControl: '3600', contentType: 'image/jpeg' });
+            .upload(ruta, comprimida, { upsert: true, cacheControl: CACHE_FOTOS, contentType: 'image/jpeg' });
           if (error) throw error;
           const { data } = sbClient.storage.from('Productos').getPublicUrl(ruta);
           setFormEditarProducto((prev) => ({ ...prev, fotos_extra: [...(prev.fotos_extra || []), `${data.publicUrl}?t=${Date.now()}`] }));
