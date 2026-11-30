@@ -823,41 +823,13 @@ const ES_RUTA_ADMIN = typeof window !== 'undefined' && esRutaAdmin(window.locati
       const [menuVentaHistorial, setMenuVentaHistorial] = useState(null); // venta con el menu de tres puntos abierto
       const [limiteHistorial, setLimiteHistorial] = useState(40); // cuantas ventas se muestran antes de "Ver mas"
 
-      // --- Módulo: Dashboard de Ventas (solo Administrador) ---
+      // --- Módulo: Dashboard de Ventas (solo Administrador; su estado vive en ModalDashboard) ---
       const [modalDashboard, setModalDashboard] = useState(false);
       // Intento de cobro en curso: { huella, idLocal } -- ver el cobro en línea.
       const intentoVentaRef = useRef(null);
       // Candado síncrono del cobro: el botón se deshabilita recién al volver a dibujar, y dos toques seguidos
       // alcanzan a entrar los dos a handleCobrar (cada uno gastaría un número de boleta).
       const cobrandoRef = useRef(false);
-      // Resumen del rango elegido (venta total, hora pico, medios de pago,
-      // top productos, periodo anterior): viene sumado desde la base
-      // (dashboard_resumen_periodo.sql) para no chocar con el tope de 1.000 filas.
-      const [resumenPeriodo, setResumenPeriodo] = useState(null);
-      const [combosVendidos, setCombosVendidos] = useState([]);
-      // Dias del anio del rango cuando no es el anio en curso (calendario).
-      const [diasAnioRango, setDiasAnioRango] = useState([]);
-      const [cargandoDashboard, setCargandoDashboard] = useState(false);
-      const [fechaInicioDash, setFechaInicioDash] = useState(fechaHoyISO());
-      const [fechaFinDash, setFechaFinDash] = useState(fechaHoyISO());
-      const [clientesDeuda, setClientesDeuda] = useState([]);
-      const [proveedoresDeudaDash, setProveedoresDeudaDash] = useState([]);
-      // Ventas del año calendario en curso agrupadas por día (calendario y
-      // "Ventas por Mes") -- no dependen del rango de fechas del filtro rápido.
-      // Vienen sumadas desde la base (dashboard_ventas_por_dia.sql) para no
-      // chocar con el tope de 1.000 filas por consulta.
-      const [diasAnioDash, setDiasAnioDash] = useState([]);
-      // Tooltips de los gráficos del dashboard -- índice del punto/hora/mes bajo
-      // el mouse (o foco de teclado), null cuando no hay nada resaltado.
-      const [horaResaltada, setHoraResaltada] = useState(null);
-      // Mes que muestra el calendario de "Ventas por día" ({ anio, mes }); null =
-      // el mes de la fecha "Hasta" del filtro.
-      const [mesCalendario, setMesCalendario] = useState(null);
-      // Día del calendario abierto en la hoja de detalle (fecha ISO) y su pestaña.
-      const [diaCalendarioSel, setDiaCalendarioSel] = useState(null);
-      const [pestanaDiaCal, setPestanaDiaCal] = useState('pagos');
-      useEffect(() => { if (!modalDashboard) setDiaCalendarioSel(null); }, [modalDashboard]);
-      const [mesResaltado, setMesResaltado] = useState(null);
 
       // --- Cobro / Pagos ---
       // Los métodos de pago y el descuento se mantienen ocultos hasta tocar
@@ -1542,18 +1514,12 @@ const ES_RUTA_ADMIN = typeof window !== 'undefined' && esRutaAdmin(window.locati
       });
 
       // DASHBOARD DE VENTAS (detallado, solo Administrador)  ->  ./pos/useDashboard.js
-      const {
-        abrirDashboard, anularVentaHoy, cargarDashboard, dashStats, exportarDashboardExcel,
-        exportarVentasExcel
-      } = useDashboard({
-        bodegaId, busqueda, cargarProductos, catalogoDemoRef, clienteActual, clientesDeuda,
-        clientesLista, combos, diasAnioDash, esModoDemo, fechaFinDash, fechaFinHistorial,
-        fechaInicioDash, fechaInicioHistorial, notificar, pedirConfirmacion, pedirTexto,
-        proveedoresDeudaDash, resumenPeriodo, sbClient, setCargandoDashboard, setClienteActual,
-        setClientesDeuda, setClientesLista, setCombosVendidos, setDiasAnioDash, setDiasAnioRango,
-        setFechaFinDash, setFechaInicioDash, setMesCalendario, setModalDashboard,
-        setProveedoresDeudaDash, setResumenPeriodo, setVentasDelDia, ventasDelDia, ventasDemoRef
+      const { anularVentaHoy, exportarVentasExcel } = useDashboard({
+        busqueda, cargarProductos, catalogoDemoRef, clienteActual, esModoDemo, fechaFinHistorial,
+        fechaInicioHistorial, notificar, pedirConfirmacion, pedirTexto, sbClient,
+        setClienteActual, setClientesLista, setVentasDelDia, ventasDelDia, ventasDemoRef
       });
+      const abrirDashboard = () => setModalDashboard(true);
 
       // ARQUEO Y CIERRE DE CAJA  ->  ./pos/useCajaYCobro.js
       const {
@@ -1863,21 +1829,18 @@ const ES_RUTA_ADMIN = typeof window !== 'undefined' && esRutaAdmin(window.locati
           }} />
 
           <VentanasReportes {...{
-            abrirHistorialCierres, anularVentaHoy, arqueoEsperado, atajoHistorial,
-            busquedaBoletaHistorial, cajeroSeleccionado, cambiarConteo, cargandoDashboard,
-            cargandoHistorial, cargarDashboard, cargarHistorialPorRango, clientesDeuda, combosVendidos,
-            confirmarCierreConArqueo, conteoAbierto, conteoEfectivo, dashStats, diaCalendarioSel,
-            diasAnioDash, diasAnioRango, elegirAtajoHistorial, enviarBoletaWhatsApp, esAdmin, etiquetaDiaHistorial,
-            exportarDashboardExcel, exportarVentasExcel, fechaFinDash, fechaFinHistorial,
-            fechaInicioDash, fechaInicioHistorial, horaResaltada, limiteHistorial, menuVentaHistorial,
-            mesCalendario, mesResaltado, modalCierreCaja, modalDashboard, modalHistorial,
-            montoConteoEfectivo, nombreClienteHistorial, pestanaDiaCal, productos, proveedoresDeudaDash,
-            resumenCierre, setBusquedaBoletaHistorial, setConteoAbierto, setConteoEfectivo,
-            setDiaCalendarioSel, setFechaFinDash, setFechaFinHistorial, setFechaInicioDash,
-            setFechaInicioHistorial, setHoraResaltada, setLimiteHistorial, setMenuVentaHistorial,
-            setMesCalendario, setMesResaltado, setModalCierreCaja, setModalDashboard, setModalHistorial,
-            setMontoConteoEfectivo, setPestanaDiaCal, setReciboReimpresion, setResumenCierre,
-            setVentaDetalleHistorial, turnoActivo, ventaDetalleHistorial, ventasDelDia, vuelto
+            abrirHistorialCierres, anularVentaHoy, arqueoEsperado, atajoHistorial, bodegaId,
+            busquedaBoletaHistorial, cajeroSeleccionado, cambiarConteo, cargandoHistorial,
+            cargarHistorialPorRango, clientesLista, combos, confirmarCierreConArqueo, conteoAbierto,
+            conteoEfectivo, elegirAtajoHistorial, enviarBoletaWhatsApp, esAdmin, esModoDemo,
+            etiquetaDiaHistorial, exportarVentasExcel, fechaFinHistorial, fechaInicioHistorial,
+            limiteHistorial, menuVentaHistorial, modalCierreCaja, modalDashboard, modalHistorial,
+            montoConteoEfectivo, nombreClienteHistorial, notificar, productos, resumenCierre, sbClient,
+            setBusquedaBoletaHistorial, setConteoAbierto, setConteoEfectivo, setFechaFinHistorial,
+            setFechaInicioHistorial, setLimiteHistorial, setMenuVentaHistorial, setModalCierreCaja,
+            setModalDashboard, setModalHistorial, setMontoConteoEfectivo, setReciboReimpresion,
+            setResumenCierre, setVentaDetalleHistorial, turnoActivo, ventaDetalleHistorial, ventasDelDia,
+            ventasDemoRef, vuelto
           }} />
 
           <VentanasTurno {...{

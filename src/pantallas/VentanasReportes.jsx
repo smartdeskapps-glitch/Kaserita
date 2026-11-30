@@ -1,64 +1,31 @@
 // Ventanas de reportes: Dashboard, Historial de ventas y Cierre de caja.
 // Extraído de src/main.jsx: mismo JSX; recibe por props lo que usa del POS.
 import React, { Suspense } from 'react';
-import { DashboardVentas, HistorialVentas, CierreCaja } from '../pos/perezosos.js';
+import ModalDashboard from './ModalDashboard.jsx';
+import { HistorialVentas, CierreCaja } from '../pos/perezosos.js';
 import { formatoSoles, montoResumen, montoCorto, etiquetaCuandoTurno } from '../pos/utilidades.js';
 import { FiltroFechasRapido, VariacionPct, ContadorEfectivo, DesgloseMediosPago } from '../pos/componentes.jsx';
 
 export default function VentanasReportes({
-  abrirHistorialCierres, anularVentaHoy, arqueoEsperado, atajoHistorial,
-  busquedaBoletaHistorial, cajeroSeleccionado, cambiarConteo, cargandoDashboard,
-  cargandoHistorial, cargarDashboard, cargarHistorialPorRango, clientesDeuda, combosVendidos,
-  confirmarCierreConArqueo, conteoAbierto, conteoEfectivo, dashStats, diaCalendarioSel,
-  diasAnioDash, diasAnioRango, elegirAtajoHistorial, enviarBoletaWhatsApp, esAdmin, etiquetaDiaHistorial,
-  exportarDashboardExcel, exportarVentasExcel, fechaFinDash, fechaFinHistorial,
-  fechaInicioDash, fechaInicioHistorial, horaResaltada, limiteHistorial, menuVentaHistorial,
-  mesCalendario, mesResaltado, modalCierreCaja, modalDashboard, modalHistorial,
-  montoConteoEfectivo, nombreClienteHistorial, pestanaDiaCal, productos, proveedoresDeudaDash,
-  resumenCierre, setBusquedaBoletaHistorial, setConteoAbierto, setConteoEfectivo,
-  setDiaCalendarioSel, setFechaFinDash, setFechaFinHistorial, setFechaInicioDash,
-  setFechaInicioHistorial, setHoraResaltada, setLimiteHistorial, setMenuVentaHistorial,
-  setMesCalendario, setMesResaltado, setModalCierreCaja, setModalDashboard, setModalHistorial,
-  setMontoConteoEfectivo, setPestanaDiaCal, setReciboReimpresion, setResumenCierre,
-  setVentaDetalleHistorial, turnoActivo, ventaDetalleHistorial, ventasDelDia, vuelto
+  abrirHistorialCierres, anularVentaHoy, arqueoEsperado, atajoHistorial, bodegaId, busquedaBoletaHistorial,
+  cajeroSeleccionado, cambiarConteo, cargandoHistorial, cargarHistorialPorRango, clientesLista, combos,
+  confirmarCierreConArqueo, conteoAbierto, conteoEfectivo, elegirAtajoHistorial, enviarBoletaWhatsApp,
+  esAdmin, esModoDemo, etiquetaDiaHistorial, exportarVentasExcel, fechaFinHistorial, fechaInicioHistorial,
+  limiteHistorial, menuVentaHistorial, modalCierreCaja, modalDashboard, modalHistorial, montoConteoEfectivo,
+  nombreClienteHistorial, notificar, productos, resumenCierre, sbClient, setBusquedaBoletaHistorial,
+  setConteoAbierto, setConteoEfectivo, setFechaFinHistorial, setFechaInicioHistorial, setLimiteHistorial,
+  setMenuVentaHistorial, setModalCierreCaja, setModalDashboard, setModalHistorial, setMontoConteoEfectivo,
+  setReciboReimpresion, setResumenCierre, setVentaDetalleHistorial, turnoActivo, ventaDetalleHistorial,
+  ventasDelDia, ventasDemoRef, vuelto
 }) {
   return (
     <>
       {modalDashboard && (
-        <Suspense fallback={null}>
-          <DashboardVentas
-            cargandoDashboard={cargandoDashboard}
-            cargarDashboard={cargarDashboard}
-            clientesDeuda={clientesDeuda}
-            combosVendidos={combosVendidos}
-            dashStats={dashStats}
-            diaCalendarioSel={diaCalendarioSel}
-            diasAnioDash={diasAnioDash}
-            diasAnioRango={diasAnioRango}
-            exportarDashboardExcel={exportarDashboardExcel}
-            fechaFinDash={fechaFinDash}
-            fechaInicioDash={fechaInicioDash}
-            horaResaltada={horaResaltada}
-            mesResaltado={mesResaltado}
-            mesCalendario={mesCalendario}
-            pestanaDiaCal={pestanaDiaCal}
-            productos={productos}
-            proveedoresDeudaDash={proveedoresDeudaDash}
-            setDiaCalendarioSel={setDiaCalendarioSel}
-            setFechaFinDash={setFechaFinDash}
-            setFechaInicioDash={setFechaInicioDash}
-            setHoraResaltada={setHoraResaltada}
-            setMesCalendario={setMesCalendario}
-            setMesResaltado={setMesResaltado}
-            setModalDashboard={setModalDashboard}
-            setPestanaDiaCal={setPestanaDiaCal}
-            formatoSoles={formatoSoles}
-            montoResumen={montoResumen}
-            montoCorto={montoCorto}
-            FiltroFechasRapido={FiltroFechasRapido}
-            VariacionPct={VariacionPct}
-          />
-        </Suspense>
+        <ModalDashboard
+          {...{ bodegaId, clientesLista, combos, esModoDemo, notificar, productos, sbClient, ventasDemoRef }}
+          cerrar={() => setModalDashboard(false)}
+          {...{ formatoSoles, montoResumen, montoCorto, FiltroFechasRapido, VariacionPct }}
+        />
       )}
 
       {modalHistorial && (
