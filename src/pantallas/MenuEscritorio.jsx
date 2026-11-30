@@ -43,7 +43,7 @@ export default function MenuEscritorio({ abierto, opciones, busqueda, setBusqued
     setDesliza(false);
     const t = setTimeout(() => setMontado(false), instantaneo ? 0 : 150);
     return () => clearTimeout(t);
-  }, [abierto]); // eslint-disable-line
+  }, [abierto]);
 
   useEffect(() => {
     if (visible) entradaRef.current?.focus({ preventScroll: true });
@@ -60,12 +60,12 @@ export default function MenuEscritorio({ abierto, opciones, busqueda, setBusqued
     const left = Math.max(12, Math.min(r.right - ancho, window.innerWidth - ancho - 12));
     setAncla({ left, top: Math.round(r.bottom + 8), origen: Math.round(r.left + r.width / 2 - left) });
   };
-  useLayoutEffect(() => { if (montado) medir(); }, [montado]); // eslint-disable-line
+  useLayoutEffect(() => { if (montado) medir(); }, [montado]);
   useEffect(() => {
     if (!montado) return undefined;
     window.addEventListener('resize', medir);
     return () => window.removeEventListener('resize', medir);
-  }, [montado]); // eslint-disable-line
+  }, [montado]);
 
   const q = normalizar(busqueda).trim();
   const pestanas = useMemo(
@@ -85,12 +85,12 @@ export default function MenuEscritorio({ abierto, opciones, busqueda, setBusqued
     const el = activa && refsPestana.current[activa.i];
     if (!el || !hayPestanas || !el.offsetWidth) return;
     setPos({ x: el.offsetLeft, w: el.offsetWidth });
-  }, [activa?.i, hayPestanas, montado, opciones]); // eslint-disable-line
+  }, [activa?.i, hayPestanas, montado, opciones]);
   useEffect(() => {
     if (!visible || !pos) return;
     const id = requestAnimationFrame(() => setDesliza(true));
     return () => cancelAnimationFrame(id);
-  }, [visible, !!pos]); // eslint-disable-line
+  }, [visible, !!pos]);
   const esPrimera = activa && pestanas[0]?.i === activa.i;
 
   useEffect(() => {

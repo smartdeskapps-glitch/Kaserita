@@ -540,14 +540,6 @@ export default function useLectores({
     );
   };
 
-  const eliminarItemCarrito = (claveCarrito) => {
-    setCarrito(prev => {
-      const item = prev.find((it) => (it.claveCarrito || it.productoId) === claveCarrito);
-      if (item?.esCombo) combosRechazadosRef.current.add(item.comboId);
-      return prev.filter(it => (it.claveCarrito || it.productoId) !== claveCarrito);
-    });
-  };
-
   const totalVenta = useMemo(() => {
     return +carrito.reduce((acc, item) => acc + item.subtotal, 0).toFixed(2);
   }, [carrito]);

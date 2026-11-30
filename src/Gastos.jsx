@@ -91,7 +91,7 @@ export default function Gastos({ bodegaId, cajeroId, esModoDemo, notificar, onCl
       }
     })();
     return () => { vigente = false; };
-  }, [desde, hasta, bodegaId]); // eslint-disable-line
+  }, [desde, hasta, bodegaId]);
 
   const total = gastos.reduce((s, g) => s + (Number(g.monto) || 0), 0);
   const deHoy = gastos.filter((g) => g.fecha === hoy).reduce((s, g) => s + (Number(g.monto) || 0), 0);

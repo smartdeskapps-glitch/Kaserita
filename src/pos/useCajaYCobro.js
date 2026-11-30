@@ -140,7 +140,7 @@ export default function useCajaYCobro({
       }
     })();
     return () => { vigente = false; };
-  // eslint-disable-next-line react-hooks/exhaustive-deps
+
   }, [modalTurno]);
 
   useEffect(() => {
@@ -148,7 +148,7 @@ export default function useCajaYCobro({
       setCierreAlRetomar(false);
       abrirCierreCaja();
     }
-  // eslint-disable-next-line react-hooks/exhaustive-deps
+
   }, [cierreAlRetomar, turnoActivo]);
 
   // Si lo contado no coincide con lo esperado, pide confirmar antes de

@@ -51,18 +51,11 @@ export default function CombosModal({
               {/* Modal: Combos */}
               {modalCombos && (() => {
                 const unidadesDe = (n) => `${n} combo${n === 1 ? '' : 's'}`;
-                const inputBase = 'w-full h-11 bg-stone-50/70 border-[1.5px] border-stone-200 rounded-[14px] px-3.5 text-sm text-stone-900 placeholder:text-stone-400 outline-none focus:border-[#5b4bd6] focus:bg-white focus:ring-4 focus:ring-[#5b4bd6]/15 transition';
-                const etiquetaCampo = 'flex items-center justify-between gap-2 text-[12.5px] font-semibold text-stone-800 mb-1.5';
-                const chipClase = (activo) => `inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[12.5px] font-semibold border-[1.5px] transition ${activo ? 'border-[#5b4bd6] bg-[#ebf0ff] text-[#2d284b] ring-2 ring-[#5b4bd6]/15' : 'border-stone-200 bg-white text-stone-600 hover:bg-[#ebf0ff] hover:border-[#d2d9f5]'}`;
-                const panelClase = 'bg-white border border-stone-100 rounded-[22px] p-4 sm:p-5 shadow-sm';
                 const panelP = 'bg-white border border-[#e6e9f5] rounded-2xl px-5 sm:px-6 py-5 sm:py-[22px] shadow-[0_1px_2px_rgba(20,10,50,0.03)]';
                 const labP = 'flex items-center justify-between gap-2 text-[12.5px] font-medium text-stone-700 mb-1.5';
                 const inputP = 'w-full h-11 bg-white border border-[#e6e9f5] rounded-[10px] px-3.5 text-sm text-stone-900 placeholder:text-stone-400 outline-none focus:border-[#5b4bd6] focus:ring-[3px] focus:ring-[#5b4bd6]/10 transition';
                 const chipP = (activo) => `h-8 px-3.5 rounded-lg border text-[13px] transition ${activo ? 'border-[#5b4bd6] bg-[#eff2fd] text-[#2d284b] font-semibold' : 'border-[#e6e9f5] bg-white text-stone-700 font-medium hover:bg-[#f7f8fc]'}`;
                 const chispa = (<svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M12 3c.6 4.6 2.4 6.4 7 7-4.6.6-6.4 2.4-7 7-.6-4.6-2.4-6.4-7-7 4.6-.6 6.4-2.4 7-7Z" /><path d="M19 15c.3 1.8 1 2.5 2.8 2.8-1.8.3-2.5 1-2.8 2.8-.3-1.8-1-2.5-2.8-2.8 1.8-.3 2.5-1 2.8-2.8Z" /></svg>);
-                const miniatura = (url, categoria, tam = 'w-10 h-10') => (
-                  <span className={`block ${tam} rounded-[13px] overflow-hidden shrink-0 border-2 border-white ring-1 ring-stone-200 bg-white`}><FotoProducto fotoUrl={url} categoria={categoria} className="w-full h-full" iconClassName="text-sm" /></span>
-                );
                 const vivo = (id) => productos.find((p) => p.id === id);
                 // Estado de un combo ya guardado: en venta, sin stock (se apaga
                 // y se enciende solo) o pausado a mano.

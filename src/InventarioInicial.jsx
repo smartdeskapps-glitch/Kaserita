@@ -102,7 +102,6 @@ export default function InventarioInicial({
                   const base = categoriasDB.slice(0, 6);
                   return categoriaElegida && !base.includes(fila.categoria) ? [...base, fila.categoria] : base;
                 })();
-                const filaVaciaConDatos = (f) => f.descripcion.trim() || Number(f.precio_venta) > 0;
                 const guardarYAgregarOtro = () => {
                   const { categoria, tipoItem } = fila;
                   setFilasInventario((prev) => {

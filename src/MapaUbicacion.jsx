@@ -18,7 +18,7 @@ export default function MapaUbicacion({ lat, lng, precision, afinando, direccion
   const [buscando, setBuscando] = React.useState(false);
   // La calle se rellena sola y sigue al pin; el número de puerta se escribe aparte porque el mapa
   // abierto casi nunca lo tiene (si lo trae, también se rellena).
-  const inicial = React.useMemo(() => partirDireccion(direccionInicial), []); // eslint-disable-line react-hooks/exhaustive-deps
+  const inicial = React.useMemo(() => partirDireccion(direccionInicial), []);
   const [calle, setCalle] = React.useState(inicial.calle);
   const [numero, setNumero] = React.useState(inicial.numero);
   const [zona, setZona] = React.useState(inicial.zona);

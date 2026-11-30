@@ -490,7 +490,7 @@ export default function useCombos({
     if (enLinea && sesion && bodegaId && ventasPendientesSync.length > 0) {
       sincronizarVentasPendientes();
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+
   }, [enLinea, bodegaId]);
 
   // Trae las categorías globales (bodega_id NULL, visibles para todas las

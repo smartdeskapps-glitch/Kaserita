@@ -297,7 +297,7 @@ const ES_RUTA_ADMIN = typeof window !== 'undefined' && esRutaAdmin(window.locati
       const [combos, setCombos] = useState([]);
       const [cargandoCombos, setCargandoCombos] = useState(false);
       const [modalCombos, setModalCombos] = useState(false);
-      const [comboEditando, setComboEditando] = useState(null);
+      const [, setComboEditando] = useState(null);
       // precioTocado: false mientras el precio todavía sigue a la suma de
       // productos en automático (ver agregarProductoAFormCombo /
       // actualizarCantidadItemCombo / quitarItemCombo) -- se pone en true en
@@ -502,7 +502,7 @@ const ES_RUTA_ADMIN = typeof window !== 'undefined' && esRutaAdmin(window.locati
       const [tipoVentaSeleccionado, setTipoVentaSeleccionado] = useState('UNIDAD');
 
       // --- Cliente & Créditos ---
-      const [dniCliente, setDniCliente] = useState('99999999');
+      const [, setDniCliente] = useState('99999999');
       const [clienteActual, setClienteActual] = useState(null);
       const [modalNuevoCliente, setModalNuevoCliente] = useState(false);
       // Al abrir una ventana desde el menú se cierran las otras que estuvieran abiertas,
@@ -790,7 +790,7 @@ const ES_RUTA_ADMIN = typeof window !== 'undefined' && esRutaAdmin(window.locati
       // --- Catálogo maestro de Kaserita (descripción + categoría + foto): "Registrar
       // Productos" lo usa para sugerir categoría y foto mientras se escribe. ---
       const [catalogoMaestroDisponible, setCatalogoMaestroDisponible] = useState([]);
-      const [cargandoMaestroImport, setCargandoMaestroImport] = useState(false);
+      const [, setCargandoMaestroImport] = useState(false);
 
       // --- Módulo: Entrada de Mercadería (Compras) ---
       const [modalEntradaMercaderia, setModalEntradaMercaderia] = useState(false);
@@ -891,7 +891,6 @@ const ES_RUTA_ADMIN = typeof window !== 'undefined' && esRutaAdmin(window.locati
       const [reciboReimpresion, setReciboReimpresion] = useState(null);
 
       // --- Diagnóstico y Notificaciones ---
-      const [errorDetalle, setErrorDetalle] = useState(null);
       const [toast, setToast] = useState({ visible: false, texto: '', tipo: 'info' });
       const [menuMas, setMenuMas] = useState(false);
       // Buscador y opción resaltada del menú "Más módulos" (estilo paleta de comandos).
@@ -971,7 +970,7 @@ const ES_RUTA_ADMIN = typeof window !== 'undefined' && esRutaAdmin(window.locati
       const videoNativoRef = useRef(null);
       const streamNativoRef = useRef(null);
       const detectorLoopRef = useRef(null);
-      const [usandoDetectorNativo, setUsandoDetectorNativo] = useState(false);
+      const [, setUsandoDetectorNativo] = useState(false);
       const [metodoForzado, setMetodoForzado] = useState(null); // null | 'html5qr' | 'nativo'
       // Algunos celulares (sobre todo ciertos Android/WebView) no respetan
       // facingMode:'environment' y abren la cámara delantera igual. Se
@@ -994,10 +993,6 @@ const ES_RUTA_ADMIN = typeof window !== 'undefined' && esRutaAdmin(window.locati
         setToast({ visible: true, texto, tipo });
         setTimeout(() => setToast({ visible: false, texto: '', tipo: 'info' }), 2200);
       }, []);
-
-      const guardarSesion = (datos) => {
-        setSesion(datos);
-      };
 
       // Aviso de versión nueva: el POS se queda abierto horas (o días) sin
       // recargar. Se compara el archivo pos-xxxx.js de esta pestaña con el que

@@ -55,7 +55,7 @@ export default function VentanaModulo({
   React.useLayoutEffect(() => {
     if (!enHost) return undefined;
     return registrarPestana({ id, titulo: tituloCorto || titulo, icono, cerrar: () => cerrarRef.current && cerrarRef.current() });
-  }, [enHost, id]); // eslint-disable-line
+  }, [enHost, id]);
   React.useEffect(() => {
     if (enHost) actualizarPestana(id, { titulo: tituloCorto || titulo, icono });
   }, [enHost, id, titulo, tituloCorto, icono]);

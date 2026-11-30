@@ -37,7 +37,7 @@ export default function MenuMas({
     };
     window.addEventListener('keydown', alTeclear);
     return () => window.removeEventListener('keydown', alTeclear);
-  }, [menuEscritorio, menuMas]); // eslint-disable-line
+  }, [menuEscritorio, menuMas]);
   React.useEffect(() => {
     if (menuMas) return undefined;
     const t = setTimeout(() => setPorTeclado(false), 250);

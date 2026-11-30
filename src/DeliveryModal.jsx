@@ -70,7 +70,7 @@ export default function DeliveryModal({
     detenerGps.current = null;
   };
   // El mapa puede cerrarse desde fuera (botón "atrás"): al cerrarse, el GPS se apaga.
-  React.useEffect(() => { if (!mapa) detenerElGps(); }, [mapa]); // eslint-disable-line react-hooks/exhaustive-deps
+  React.useEffect(() => { if (!mapa) detenerElGps(); }, [mapa]);
   React.useEffect(() => detenerElGps, []);
   const cerrarMapa = () => setMapa(null);
   const usarMiUbicacion = () => {

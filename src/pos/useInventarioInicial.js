@@ -198,13 +198,6 @@ export default function useInventarioInicial({
     }
   };
 
-  const agregarFilaInventario = () => {
-    setFilasInventario((prev) => {
-      setFilaInventarioExpandidaIdx(prev.length);
-      return [...prev, filaInventarioVacia()];
-    });
-  };
-
   const eliminarFilaInventario = (index) => {
     setFilasInventario((prev) => {
       if (prev.length <= 1) return prev;
