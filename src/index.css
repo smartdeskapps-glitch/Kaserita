@@ -215,6 +215,8 @@
 .kc-banda i { font-size: 10.5px; color: #e0a400; }
 .kc-banda-warn { color: #b45309; }
 .kc-banda-warn i { color: #e8780a; }
+.kc-banda-ok { color: #2d284b; }
+.kc-banda-ok i { color: #8f8cb0; }
 .kc-banda-bad { color: #be123c; }
 .kc-banda-bad i { color: #e11d48; }
 .kc-precio {

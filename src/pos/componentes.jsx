@@ -621,10 +621,12 @@ export const ProductoCard = React.memo(function ProductoCard({ prod, esAdmin, en
   const aviso = sinStock
     ? { texto: 'Sin stock', clase: 'kc-banda-bad', icono: 'fa-triangle-exclamation' }
     : stockBajo
-      ? { texto: `Quedan ${stock}`, clase: 'kc-banda-warn', icono: 'fa-triangle-exclamation' }
-      : prod.es_destacado
-        ? { texto: 'Destacado en Delivery', clase: '', icono: 'fa-star' }
-        : null;
+      ? { texto: `${stock}`, clase: 'kc-banda-warn', icono: 'fa-triangle-exclamation' }
+      : hayStock
+        ? { texto: `${stock}`, clase: 'kc-banda-ok', icono: 'fa-box' }
+        : prod.es_destacado
+          ? { texto: 'Destacado en Delivery', clase: '', icono: 'fa-star' }
+          : null;
   return (
     <div
       role="button"
@@ -692,12 +694,6 @@ export const ProductoCard = React.memo(function ProductoCard({ prod, esAdmin, en
           {prod.unidad === 'KG' && <span className="kc-chip">Por KG</span>}
           {Number(prod.unidades_por_pack) > 1 && (
             <span className="kc-chip"><i className="fa-solid fa-boxes-packing"></i> x{prod.unidades_por_pack}</span>
-          )}
-          {hayStock && (
-            <span className={`kc-chip kc-chip-stock ${sinStock ? 'kc-sin' : stockBajo ? 'kc-bajo' : ''}`}>
-              <i className="kc-dot"></i>
-              {sinStock ? 'Sin stock' : stockBajo ? `Quedan ${stock}` : `${stock} disp.`}
-            </span>
           )}
         </div>
       </div>
