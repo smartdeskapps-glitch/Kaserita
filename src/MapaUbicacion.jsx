@@ -137,7 +137,7 @@ export default function MapaUbicacion({ lat, lng, precision, afinando, direccion
           )}
           {/* Pin fijo al centro: sube un poco mientras se arrastra y cae al soltar */}
           <div className="absolute left-1/2 top-1/2 pointer-events-none" style={{ transform: 'translate(-50%, -100%)' }}>
-            <div style={{ transform: arrastrando ? 'translateY(-10px) scale(1.06)' : 'translateY(0)', transition: 'transform 180ms cubic-bezier(0.23, 1, 0.32, 1)' }}>
+            <div style={{ transform: arrastrando ? 'translateY(-10px) scale(1.06)' : 'translateY(0)', transition: 'transform 180ms var(--ease-out)' }}>
               <svg width="38" height="48" viewBox="0 0 38 48" aria-hidden="true">
                 <path d="M19 47C19 47 3 29.500 3 18a16 16 0 0 1 32 0c0 11.500-16 29-16 29Z" fill="#5b4bd6" stroke="#fff" strokeWidth="2.500" />
                 <circle cx="19" cy="18" r="6" fill="#fff" />
@@ -146,7 +146,7 @@ export default function MapaUbicacion({ lat, lng, precision, afinando, direccion
           </div>
           <span
             className="absolute left-1/2 top-1/2 w-3 h-1.5 rounded-full bg-black/25 pointer-events-none"
-            style={{ transform: `translate(-50%, -50%) scale(${arrastrando ? 0.7 : 1})`, transition: 'transform 180ms cubic-bezier(0.23, 1, 0.32, 1)' }}
+            style={{ transform: `translate(-50%, -50%) scale(${arrastrando ? 0.7 : 1})`, transition: 'transform 180ms var(--ease-out)' }}
           ></span>
 
           {precision ? (

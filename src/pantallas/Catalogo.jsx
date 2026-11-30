@@ -230,7 +230,7 @@ export default function Catalogo({
                 >
                   <i className="fa-solid fa-bag-shopping text-[16px]"></i>
                   {pedidosPorRetirarPendientes > 0 ? (
-                    <span className="absolute -top-1 -right-1 min-w-[19px] h-[19px] px-1 flex items-center justify-center bg-rose-600 text-white text-[10px] font-bold rounded-full border-2 border-white animate-pulse">
+                    <span className="absolute -top-1 -right-1 min-w-[19px] h-[19px] px-1 flex items-center justify-center bg-rose-600 text-white text-[10px] font-bold rounded-full border-2 border-white motion-safe:animate-pulse">
                       {pedidosPorRetirarPendientes > 9 ? '9+' : pedidosPorRetirarPendientes}
                     </span>
                   ) : pedidosListosSinCargar > 0 && (

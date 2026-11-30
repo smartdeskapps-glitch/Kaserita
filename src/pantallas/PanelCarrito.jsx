@@ -767,7 +767,7 @@ export default function PanelCarrito({
               <button
                 onClick={() => setMostrarPago(true)}
                 disabled={carrito.length === 0 || !turnoActivo}
-                className={`w-full py-3.5 rounded-full font-semibold text-[15px] transition-all flex items-center justify-center gap-2 ${
+                className={`w-full py-3.5 rounded-full font-semibold text-[15px] transition-colors flex items-center justify-center gap-2 ${
                   !turnoActivo || carrito.length === 0
                     ? 'bg-[#e6e9f5] text-[#8b869a] cursor-not-allowed'
                     : 'kz-pri'
@@ -1072,7 +1072,7 @@ export default function PanelCarrito({
           <button
             onClick={handleCobrar}
             disabled={procesandoVenta || carrito.length === 0 || !turnoActivo}
-            className={`w-full h-[54px] rounded-full font-semibold text-base transition-all hidden md:flex items-center justify-center gap-2 ${
+            className={`w-full h-[54px] rounded-full font-semibold text-base transition-colors hidden md:flex items-center justify-center gap-2 ${
               !turnoActivo || procesandoVenta || carrito.length === 0
                 ? 'bg-[#e6e9f5] text-[#8b869a] cursor-not-allowed'
                 : 'kz-pri'

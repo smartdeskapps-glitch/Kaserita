@@ -92,7 +92,7 @@ export default function CombosCatalogo({ combos, estadoCombos, enCarrito, busque
           return (
             <article
               key={combo.id}
-              className={`relative flex flex-row md:flex-col bg-white border rounded-[20px] md:rounded-[22px] overflow-hidden transition-all duration-200 ${
+              className={`relative flex flex-row md:flex-col bg-white border rounded-[20px] md:rounded-[22px] overflow-hidden transition duration-200 ${
                 agotado ? 'border-[#dde4fa] opacity-65' : cantidad > 0 ? 'border-[#5b4bd6] ring-2 ring-[#5b4bd6]/25' : 'border-[#dde4fa] hover:-translate-y-0.5 hover:shadow-[0_16px_30px_-22px_rgba(91,75,214,0.7)]'
               }`}
             >
