@@ -51,9 +51,9 @@ Tareas largas (> 50 ms) no se midieron en esta herramienta; el máximo observado
 
 ## Qué falta
 
-- **Paso A**: repetir las mismas interacciones en un teléfono real con el código de la Fase 0 (y con el catálogo real de
-  una tienda grande). Si todo sigue ≤ 50 ms, la decisión de parar queda confirmada.
-- Registrar aquí esas mediciones cuando existan.
+- **Paso A**: repetir las mismas interacciones en un teléfono real (y con el catálogo real de una tienda grande). Guía sin
+  cable con marcador: [medir-en-telefono.md](medir-en-telefono.md). Si todo sigue ≤ 50 ms, la decisión de parar queda confirmada.
+- Registrar aquí esas mediciones cuando existan (plantilla: la tabla que copia el marcador).
 
 ## Hallazgos secundarios de esta fase
 

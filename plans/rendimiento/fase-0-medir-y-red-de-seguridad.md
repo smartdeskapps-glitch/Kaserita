@@ -14,6 +14,9 @@ herramientas que permiten refactorizar `main.jsx` sin romper el POS.
 
 ## Paso A — Medir en un teléfono real
 
+> **Sin cable**: usa el marcador de [medir-en-telefono.md](medir-en-telefono.md) (recomendado: más sencillo; el cable abajo
+> queda como alternativa si el navegador del teléfono bloquea el marcador, algo posible en Safari del iPhone).
+
 1. Conecta el teléfono al ordenador:
    - **Android (Chrome)**: depuración USB activada, en el ordenador abre `chrome://inspect` y elige la pestaña.
    - **iPhone (Safari)**: Ajustes → Safari → Avanzado → Inspector web; en el Mac, Safari → Desarrollo → tu iPhone.

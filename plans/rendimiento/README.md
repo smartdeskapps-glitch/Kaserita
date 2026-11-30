@@ -68,6 +68,8 @@
   refactor puro todo debe salir **IGUAL**.
 - `scripts/analizar-estado.cjs`: lista los `useState` de `main.jsx` y a qué archivos pertenece cada uno (agrupa los
   "racimos"). Sirve para elegir qué aislar en la Fase 2.
+- `scripts/medir-telefono.js` + `scripts/medir-telefono.bookmarklet.txt`: marcador para medir en un teléfono real sin cable
+  (guía en [medir-en-telefono.md](medir-en-telefono.md)); se regenera con `node scripts/generar-marcador.cjs`.
 - `scripts/medir-interaccion.cjs`: mide el tiempo del manejador de las interacciones frecuentes, con la CPU frenada si se quiere
   (`--cpu=6`). Es la herramienta de la Fase 0 (ver [mediciones.md](mediciones.md)).
 - Los scripts de humo, de comparación y de medición **requieren Playwright con Chromium**. Está instalado **fuera del repo**, en
