@@ -624,9 +624,7 @@ export const ProductoCard = React.memo(function ProductoCard({ prod, esAdmin, en
       ? { texto: `${stock}`, clase: 'kc-banda-warn', icono: 'fa-triangle-exclamation' }
       : hayStock
         ? { texto: `${stock}`, clase: 'kc-banda-ok', icono: 'fa-box' }
-        : prod.es_destacado
-          ? { texto: 'Destacado en Delivery', clase: '', icono: 'fa-star' }
-          : null;
+        : null;
   return (
     <div
       role="button"
@@ -688,7 +686,10 @@ export const ProductoCard = React.memo(function ProductoCard({ prod, esAdmin, en
       </div>
 
       <div className="kc-body">
-        <h3>{prod.descripcion}</h3>
+        <h3>
+          {prod.es_destacado && <i className="fa-solid fa-star kc-estrella" title="Destacado en Delivery" aria-label="Destacado en Delivery"></i>}
+          {prod.descripcion}
+        </h3>
         <div className="kc-chips">
           <span className="kc-chip">{prod.categoria || 'General'}</span>
           {prod.unidad === 'KG' && <span className="kc-chip">Por KG</span>}
