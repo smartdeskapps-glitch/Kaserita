@@ -1,55 +1,47 @@
 // Ventanas de productos e inventario: cantidad/balanza, escáner, registrar productos, combos, merma, toma de inventario, editar producto y entrada de mercadería.
 // Extraído de src/main.jsx: mismo JSX; recibe por props lo que usa del POS.
 import React, { Suspense } from 'react';
-import { EscanerCamara, InventarioInicial, InventarioValorizado, CombosModal, MermaModal, TomaInventario, EditarProducto, EntradaMercaderia } from '../pos/perezosos.js';
+import ModalEntradaMercaderia from './ModalEntradaMercaderia.jsx';
+import { EscanerCamara, InventarioInicial, InventarioValorizado, CombosModal, MermaModal, TomaInventario, EditarProducto } from '../pos/perezosos.js';
 import { IconoTrazo, PestanasModal } from '../pos/componentes.jsx';
 import { formatoSoles } from '../pos/utilidades.js';
 
 export default function VentanasProductos({
+  tarde,
   abrirEscanerParaFilaInventario, abrirEscanerParaMerma, abrirHistorialInventario,
-  abrirProductoNuevoEntrada, actualizarCantidadItemCombo, actualizarCodigoEanFila,
-  actualizarCodigoEanPackFila, actualizarFilaInventario, actualizarPendienteConteo,
-  actualizarStockContado, agregarCategoriaPersonalizada, agregarHallazgo,
-  agregarItemEntradaMercaderia, agregarProductoAConteo, agregarProductoAFormCombo,
-  alternarActivoCombo, aplicarDescuentoRapidoCombo, aplicarPrecioCombo,
-  buscarProductoPorCodigo, busquedaCombos, busquedaCompra, busquedaMerma,
-  busquedaProductoCombo, camarasDisponibles, cambiarCamara, cambiarCantidadCarrito,
-  cambiarTipoEntrada, cargandoCombos, carrito, categoriasDB, cerrarEditorCombo,
-  cerrarModalCombos, cerrarModalEntradaMercaderia, cerrarModalMerma, combos, compraCabecera,
-  compraItemTemp, compraItems, confirmarCantidadBalanza, conteoFisicoBusqueda,
-  continuarARevisionInventario, costoNormalCombo, crearProductoInlineCompra,
-  desactivarProducto, destelloEscaner, desvincularFilaInventario, duplicarCombo,
-  editandoPackParaId, editarCombo, editarLineaEntrada, elegirProductoEntrada,
-  elegirProductoMerma, eliminarCombo, eliminarFilaInventario, entradaRegistrada, errorEscaner,
-  esBarberia, estadoCombos, filaInventarioExpandidaIdx, filaInventarioVacia, filasInventario,
-  filasTomaInventario, filasTomaInventarioVisibles, filtroCombos, filtroCompra, formCombo,
-  formComboOriginal, formEditarOriginal, formEditarProducto, formMerma, guardandoCombo,
-  guardandoEdicionProducto, guardandoEntrada, guardandoInventario, guardandoMerma,
-  guardandoProductoInlineCompra, guardandoTomaInventario, guardarCombo, guardarEdicionProducto,
-  guardarEntradaMercaderia, guardarInventarioInicial, guardarTomaInventario,
-  historialConteoAbierto, idsNuevosCompra, inputBusquedaRef, inputCantidad, listaEscaneada,
+  actualizarCantidadItemCombo, actualizarCodigoEanFila, actualizarCodigoEanPackFila, actualizarFilaInventario,
+  actualizarPendienteConteo, actualizarStockContado, agregarCategoriaPersonalizada, agregarHallazgo,
+  agregarProductoAConteo, agregarProductoAFormCombo, alternarActivoCombo, aplicarDescuentoRapidoCombo,
+  aplicarPrecioCombo, bodegaId, buscarProductoPorCodigo, busquedaCombos, busquedaMerma, busquedaProductoCombo,
+  cajeroSeleccionado, camarasDisponibles, cambiarCamara, cambiarCantidadCarrito, cargandoCombos,
+  cargarProductos, carrito, catalogoDemoInicial, catalogoDemoRef, categoriasDB, cerrarEditorCombo,
+  cerrarModalCombos, cerrarModalMerma, cierreEntradaRef, combos, confirmarCantidadBalanza,
+  conteoFisicoBusqueda, continuarARevisionInventario, costoNormalCombo, desactivarProducto, destelloEscaner,
+  desvincularFilaInventario, duplicarCombo, editandoPackParaId, editarCombo, elegirProductoMerma,
+  eliminarCombo, eliminarFilaInventario, errorEscaner, esBarberia, esModoDemo, estadoCombos,
+  filaInventarioExpandidaIdx, filaInventarioVacia, filasInventario, filasTomaInventario,
+  filasTomaInventarioVisibles, filtroCombos, formCombo, formComboOriginal, formEditarOriginal,
+  formEditarProducto, formMerma, guardandoCombo, guardandoEdicionProducto, guardandoInventario,
+  guardandoMerma, guardandoTomaInventario, guardarCombo, guardarEdicionProducto, guardarInventarioInicial,
+  guardarTomaInventario, historialConteoAbierto, inputBusquedaRef, inputCantidad, listaEscaneada,
   modalCantidad, modalCombos, modalEditarProducto, modalEntradaMercaderia, modalEscaner,
-  modalInventarioInicial, modalInventarioValorizado, modalMerma, setModalInventarioValorizado, modalTomaInventario, modoEscaner, notificar, nuevoCombo,
-  nuevoProductoInlineCompra, pasoInventario, pasoTomaInventario, pedirCerrarEntrada,
-  pedirConfirmacion, precioNormalCombo, productoEscaneadoId, productoSeleccionadoCantidad,
-  productos, promoverAActivoConteo, proveedoresLista, quitarFotoExtra, quitarHallazgo,
-  quitarItemCombo, quitarItemEntradaMercaderia, quitarProductoDeConteo, refsPendientesConteo,
-  registrarMermaProducto, resaltadoCompra, resaltadoProductoCombo, resultadosBusquedaConteo,
-  sesion, setBusquedaCombos, setBusquedaCompra, setBusquedaMerma, setBusquedaProductoCombo,
-  setCompraCabecera, setCompraItemTemp, setConteoFisicoBusqueda, setEditandoPackParaId,
-  setEntradaRegistrada, setFilaInventarioExpandidaIdx, setFilasInventario, setFiltroCombos,
-  setFiltroCompra, setFormCombo, setFormEditarProducto, setFormMerma,
-  setHistorialConteoAbierto, setInputCantidad, setMetodoForzado, setModalCantidad,
-  setModalEditarProducto, setModalEscaner, setModalInventarioInicial, setModalTomaInventario,
-  setModoEscaner, setMostrarResumenMobile, setNuevoProductoInlineCompra, setPasoInventario,
-  setPasoTomaInventario, setResaltadoCompra, setResaltadoProductoCombo, setTabEditarProducto,
-  setTipoVentaSeleccionado, setTomaInventarioBusqueda, setTomaInventarioCategoria,
-  snapshotCombo, subiendoFotoExtra, subiendoFotoFilaIdx, subiendoFotoProducto,
-  subirFotoExtraProducto, subirFotoFilaInventario, subirFotoProducto,
-  sugerenciasMaestroParaFila, sugerenciasParaFila, sugerenciasParaFilaPack, tabEditarProducto,
-  tipoVentaSeleccionado, tomaInventarioBusqueda, tomaInventarioCategoria, totalConDescuento,
-  usarSugerenciaMaestraEnFila, vaciarConteoInventario, videoNativoRef,
-  vincularProductoExistenteEnFila
+  modalInventarioInicial, modalInventarioValorizado, modalMerma, modalTomaInventario, modoEscaner, notificar,
+  nuevoCombo, pasoInventario, pasoTomaInventario, pedirConfirmacion, precioNormalCombo, productoEscaneadoId,
+  productos, productoSeleccionadoCantidad, promoverAActivoConteo, proveedoresLista, quitarFotoExtra,
+  quitarHallazgo, quitarItemCombo, quitarProductoDeConteo, refrescarProductosPorId, refsPendientesConteo,
+  registrarMermaProducto, resaltadoProductoCombo, resultadosBusquedaConteo, sbClient, sesion,
+  setBusquedaCombos, setBusquedaMerma, setBusquedaProductoCombo, setConteoFisicoBusqueda,
+  setEditandoPackParaId, setFilaInventarioExpandidaIdx, setFilasInventario, setFiltroCombos, setFormCombo,
+  setFormEditarProducto, setFormMerma, setHistorialConteoAbierto, setInputCantidad, setMetodoForzado,
+  setModalCantidad, setModalEditarProducto, setModalEntradaMercaderia, setModalEscaner,
+  setModalInventarioInicial, setModalInventarioValorizado, setModalTomaInventario, setModoEscaner,
+  setMostrarResumenMobile, setPasoInventario, setPasoTomaInventario, setProductos, setProveedoresLista,
+  setResaltadoProductoCombo, setTabEditarProducto, setTipoVentaSeleccionado, setTomaInventarioBusqueda,
+  setTomaInventarioCategoria, snapshotCombo, subiendoFotoExtra, subiendoFotoFilaIdx, subiendoFotoProducto,
+  subirFotoExtraProducto, subirFotoFilaInventario, subirFotoProducto, sugerenciasMaestroParaFila,
+  sugerenciasParaFila, sugerenciasParaFilaPack, tabEditarProducto, tipoVentaSeleccionado,
+  tomaInventarioBusqueda, tomaInventarioCategoria, totalConDescuento, usarSugerenciaMaestraEnFila,
+  vaciarConteoInventario, videoNativoRef, vincularProductoExistenteEnFila
 }) {
   return (
     <>
@@ -342,46 +334,15 @@ export default function VentanasProductos({
       )}
 
       {modalEntradaMercaderia && (
-        <Suspense fallback={null}>
-          <EntradaMercaderia
-            abrirProductoNuevoEntrada={abrirProductoNuevoEntrada}
-            agregarItemEntradaMercaderia={agregarItemEntradaMercaderia}
-            buscarProductoPorCodigo={buscarProductoPorCodigo}
-            busquedaCompra={busquedaCompra}
-            cambiarTipoEntrada={cambiarTipoEntrada}
-            categoriasDB={categoriasDB}
-            cerrarModalEntradaMercaderia={cerrarModalEntradaMercaderia}
-            compraCabecera={compraCabecera}
-            compraItemTemp={compraItemTemp}
-            compraItems={compraItems}
-            crearProductoInlineCompra={crearProductoInlineCompra}
-            editarLineaEntrada={editarLineaEntrada}
-            elegirProductoEntrada={elegirProductoEntrada}
-            entradaRegistrada={entradaRegistrada}
-            filtroCompra={filtroCompra}
-            guardandoEntrada={guardandoEntrada}
-            guardandoProductoInlineCompra={guardandoProductoInlineCompra}
-            guardarEntradaMercaderia={guardarEntradaMercaderia}
-            idsNuevosCompra={idsNuevosCompra}
-            modalEntradaMercaderia={modalEntradaMercaderia}
-            nuevoProductoInlineCompra={nuevoProductoInlineCompra}
-            pedirCerrarEntrada={pedirCerrarEntrada}
-            productos={productos}
-            proveedoresLista={proveedoresLista}
-            quitarItemEntradaMercaderia={quitarItemEntradaMercaderia}
-            resaltadoCompra={resaltadoCompra}
-            setBusquedaCompra={setBusquedaCompra}
-            setCompraCabecera={setCompraCabecera}
-            setCompraItemTemp={setCompraItemTemp}
-            setEntradaRegistrada={setEntradaRegistrada}
-            setFiltroCompra={setFiltroCompra}
-            setMetodoForzado={setMetodoForzado}
-            setModalEscaner={setModalEscaner}
-            setModoEscaner={setModoEscaner}
-            setNuevoProductoInlineCompra={setNuevoProductoInlineCompra}
-            setResaltadoCompra={setResaltadoCompra}
-          />
-        </Suspense>
+        <ModalEntradaMercaderia
+          {...{
+            bodegaId, buscarProductoPorCodigo, cajeroSeleccionado, cargarProductos, catalogoDemoInicial,
+            catalogoDemoRef, categoriasDB, cierreRef: cierreEntradaRef, esModoDemo, notificar,
+            pedirConfirmacion, productos, proveedoresLista, refrescarProductosPorId, sbClient,
+            setMetodoForzado, setModalEscaner, setModoEscaner, setProductos, setProveedoresLista, tarde
+          }}
+          cerrar={() => setModalEntradaMercaderia(false)}
+        />
       )}
     </>
   );

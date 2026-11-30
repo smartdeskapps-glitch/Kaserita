@@ -1,18 +1,44 @@
-// Sección del POS extraída de src/main.jsx (hook): mismo código, mismo orden de
-// hooks. Recibe lo que usa del resto del POS y devuelve lo que el resto usa.
+// Hook del modal Entrada de Mercadería: es dueño de su estado (cabecera, líneas, buscador,
+// producto nuevo en línea). Solo existe mientras el modal está abierto (ver
+// src/pantallas/ModalEntradaMercaderia.jsx): al cerrarlo el estado se descarta solo.
+import { useEffect, useState } from 'react';
 import { generarCodigoInterno, mensajeError } from './utilidades.js';
 import { generarSKU } from '../PanelAdminCompartido.jsx';
 
 export default function useEntradaMercaderia({
   bodegaId, cajeroSeleccionado, cargarProductos, catalogoDemoInicial, catalogoDemoRef,
-  categoriasDB, compraCabecera, compraItemTemp, compraItems, esModoDemo, guardandoEntrada,
-  idsNuevosCompra, notificar, nuevoProductoInlineCompra, pedirConfirmacion, productos,
-  proveedoresLista, refrescarProductosPorId, sbClient, setBusquedaCompra, setCompraCabecera,
-  setCompraItemTemp, setCompraItems, setEntradaRegistrada, setFiltroCompra,
-  setGuardandoEntrada, setGuardandoProductoInlineCompra, setIdsNuevosCompra,
-  setModalEntradaMercaderia, setNuevoProductoInlineCompra, setProductos, setProveedoresLista,
-  setResaltadoCompra
+  categoriasDB, cerrar, esModoDemo, notificar, pedirConfirmacion, productos,
+  proveedoresLista, refrescarProductosPorId, sbClient, setProductos, setProveedoresLista
 }) {
+  const [compraCabecera, setCompraCabecera] = useState({ proveedor: '', ruc: '', nroComprobante: '' });
+  const [compraItems, setCompraItems] = useState([]);
+  const [compraItemTemp, setCompraItemTemp] = useState({ productoId: '', cantidad: '', costoUnitario: '', tipo: 'UNIDAD' });
+  // Ficha rápida para crear un producto sin salir de "Entrada de Mercadería" -- null cuando está cerrada.
+  const [nuevoProductoInlineCompra, setNuevoProductoInlineCompra] = useState(null);
+  const [guardandoProductoInlineCompra, setGuardandoProductoInlineCompra] = useState(false);
+  // Buscador de la entrada: texto, filtro ('todos' | 'bajo'), fila resaltada con el teclado, productos
+  // creados en esta misma entrada (su costo no se compara con uno anterior) y la pantalla final tras confirmar.
+  const [busquedaCompra, setBusquedaCompra] = useState('');
+  const [filtroCompra, setFiltroCompra] = useState('todos');
+  const [resaltadoCompra, setResaltadoCompra] = useState(0);
+  const [idsNuevosCompra, setIdsNuevosCompra] = useState([]);
+  const [guardandoEntrada, setGuardandoEntrada] = useState(false);
+  const [entradaRegistrada, setEntradaRegistrada] = useState(null);
+
+  // Al abrir (el componente se monta): si hace falta, trae los nombres de proveedores para sugerirlos al
+  // escribir (los mismos de "Cuentas por Pagar").
+  useEffect(() => {
+    if (!(sbClient && bodegaId && proveedoresLista.length === 0)) return;
+    (async () => {
+      try {
+        const { data } = await sbClient.from('proveedores').select('*').eq('bodega_id', bodegaId).order('saldo_actual', { ascending: false });
+        if (data) setProveedoresLista(data);
+      } catch (err) {
+        console.warn(err);
+      }
+    })();
+  }, []);
+
   // ==========================================
   // ENTRADA DE MERCADERÍA (COMPRAS)
   // ==========================================
@@ -177,14 +203,9 @@ export default function useEntradaMercaderia({
     setIdsNuevosCompra([]);
   };
 
-  // Cierra el modal descartando lo que no se haya confirmado -- si no se
-  // limpia este estado, reabrir el modal muestra el proveedor y los
-  // productos ya agregados de la vez anterior, y se pueden duplicar.
-  const cerrarModalEntradaMercaderia = () => {
-    setModalEntradaMercaderia(false);
-    setEntradaRegistrada(null);
-    vaciarEntradaMercaderia();
-  };
+  // Cierra el modal: al desmontarse se descarta todo lo no confirmado (si no, reabrirlo mostraría el
+  // proveedor y los productos de la vez anterior y se podrían duplicar).
+  const cerrarModalEntradaMercaderia = cerrar;
 
   // Cierra con aviso si hay algo anotado que todavía no se confirmó.
   const pedirCerrarEntrada = async () => {
@@ -201,21 +222,6 @@ export default function useEntradaMercaderia({
       if (!ok) return;
     }
     cerrarModalEntradaMercaderia();
-  };
-
-  // Abre el módulo y, si hace falta, trae los nombres de proveedores
-  // para sugerirlos al escribir (los mismos de "Cuentas por Pagar").
-  const abrirEntradaMercaderia = async () => {
-    setEntradaRegistrada(null);
-    setModalEntradaMercaderia(true);
-    if (sbClient && bodegaId && proveedoresLista.length === 0) {
-      try {
-        const { data } = await sbClient.from('proveedores').select('*').eq('bodega_id', bodegaId).order('saldo_actual', { ascending: false });
-        if (data) setProveedoresLista(data);
-      } catch (err) {
-        console.warn(err);
-      }
-    }
   };
 
   const guardarEntradaMercaderia = async () => {
@@ -361,9 +367,12 @@ export default function useEntradaMercaderia({
   };
 
   return {
-    abrirEntradaMercaderia, abrirProductoNuevoEntrada, agregarItemEntradaMercaderia,
-    cambiarTipoEntrada, cerrarModalEntradaMercaderia, crearProductoInlineCompra,
-    editarLineaEntrada, elegirProductoEntrada, guardarEntradaMercaderia, pedirCerrarEntrada,
-    quitarItemEntradaMercaderia
+    abrirProductoNuevoEntrada, agregarItemEntradaMercaderia, busquedaCompra, cambiarTipoEntrada,
+    cerrarModalEntradaMercaderia, compraCabecera, compraItemTemp, compraItems, crearProductoInlineCompra,
+    editarLineaEntrada, elegirProductoEntrada, entradaRegistrada, filtroCompra, guardandoEntrada,
+    guardandoProductoInlineCompra, guardarEntradaMercaderia, idsNuevosCompra, nuevoProductoInlineCompra,
+    pedirCerrarEntrada, quitarItemEntradaMercaderia, resaltadoCompra, setBusquedaCompra,
+    setCompraCabecera, setCompraItemTemp, setEntradaRegistrada, setFiltroCompra,
+    setNuevoProductoInlineCompra, setResaltadoCompra
   };
 }
