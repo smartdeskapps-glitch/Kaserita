@@ -675,7 +675,7 @@ export default function PanelCarrito({
 
         {/* Lista Ítems */}
         {/* Celular al cobrar: la lista se achica (unas 2 filas) para dejar espacio a los medios de pago */}
-        <div className={`overflow-y-auto p-2.5 space-y-2 md:space-y-1.5 hide-scrollbar bg-[#f3f5ff] md:bg-transparent ${mostrarPago ? `${verDetalleCobro ? 'max-h-[24dvh] pb-2.5' : 'hidden'} md:block md:max-h-none md:flex-1 md:min-h-[140px] md:pb-2.5` : 'flex-1 pb-16'}`}>
+        <div className={`overflow-y-auto p-2.5 space-y-2 md:space-y-1.5 hide-scrollbar bg-[#f3f5ff] md:bg-transparent ${mostrarPago ? `${verDetalleCobro ? 'max-h-[24dvh] pb-2.5' : 'hidden'} md:block md:max-h-none md:flex-1 md:min-h-[140px] md:pb-2.5` : 'flex-1 min-h-0 pb-16'}`}>
           {carrito.length === 0 ? (
             <div className="flex flex-col items-center justify-center h-full text-stone-500 text-center p-4">
               <i className="fa-solid fa-basket-shopping text-3xl mb-2 text-stone-300"></i>
@@ -739,7 +739,7 @@ export default function PanelCarrito({
         <div
           className={`relative z-10 p-4 min-h-0 overflow-y-auto overscroll-contain ${mostrarPago
             ? 'flex-1 md:flex-none md:max-h-[72dvh] flex flex-col gap-3 md:gap-2.5 pt-4 md:pt-3 scroll-pb-44 bg-[#f3f5ff] border-t border-[#dde4fa] shadow-[0_-14px_26px_-20px_rgba(40,20,100,0.4)]'
-            : 'space-y-3 -mt-10 pt-14 backdrop-blur-xl bg-gradient-to-b from-[#f3f5ff]/60 to-[#f3f5ff]/95 md:from-white/60 md:to-white/90'}`}
+            : 'shrink-0 space-y-3 -mt-10 pt-14 backdrop-blur-xl bg-gradient-to-b from-[#f3f5ff]/60 to-[#f3f5ff]/95 md:from-white/60 md:to-white/90'}`}
           style={mostrarPago ? undefined : { WebkitMaskImage: 'linear-gradient(to bottom, transparent 0, black 44px)', maskImage: 'linear-gradient(to bottom, transparent 0, black 44px)' }}
         >
           {!mostrarPago ? (

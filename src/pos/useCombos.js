@@ -720,7 +720,6 @@ export default function useCombos({
 
   // Combos activos (los que ve el catálogo) y cuántos se pueden armar ahora;
   // se calculan una vez en vez de filtrar la lista en cada pintada.
-  const claseSegmento = (activo) => `w-full md:w-auto justify-center flex items-center gap-2 h-full px-3 md:px-4 rounded-full text-[13px] font-semibold transition ${activo ? 'bg-white text-[#5b4bd6] font-bold' : 'text-[#6b6890] hover:text-[#2d284b]'}`;
   const combosActivos = useMemo(() => combos.filter((c) => c.activo), [combos]);
   const combosDisponibles = useMemo(
     () => combosActivos.filter((c) => estadoCombos.get(c.id)?.disponible !== false).length,
@@ -803,7 +802,7 @@ export default function useCombos({
     agregarCategoriaPersonalizada, agregarProductoAFormCombo, alternarActivoCombo,
     aplicarDescuentoRapidoCombo, aplicarPrecioCombo, boletasPendientesDeuda,
     cantidadEnCarritoPorCombo, cantidadEnCarritoPorProducto, categorias, centinelaGridRef,
-    cerrarEditorCombo, cerrarModalCombos, claseSegmento, combosActivos, combosDisponibles,
+    cerrarEditorCombo, cerrarModalCombos, combosActivos, combosDisponibles,
     conteoPorCategoria, costoNormalCombo, duplicarCombo, editarCombo, eliminarCombo,
     estadoCombos, estadoDeudorSel, filasTomaInventarioVisibles, guardarCombo,
     guardarVentasPendientesLS, hayMasEnGrid, historialPedidosFiltrado, limiteGrid, nuevoCombo,

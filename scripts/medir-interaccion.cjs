@@ -54,7 +54,7 @@ const srv = http.createServer((q, r) => {
 
   const etiqueta = n => p.evaluate(x => { window.__m.etiqueta = x; }, n);
   const BUSCADOR = 'input[placeholder*="scanea"]';
-  const tarjetas = p.locator('.kc.kc-pos');
+  const tarjetas = p.locator('.kp, .kc.kc-pos');
   const nTarjetas = await tarjetas.count();
   const fallos = [];
   const bloque = async (nombre, fn) => { try { await fn(); } catch (e) { fallos.push(nombre + ': ' + e.message.split('\n')[0]); } };

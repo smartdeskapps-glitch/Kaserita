@@ -286,8 +286,6 @@ const ES_RUTA_ADMIN = typeof window !== 'undefined' && esRutaAdmin(window.locati
       // Con muchas categorías, mostrarlas todas como píldoras saturaba la
       // fila -- ahora "Todos" es un único botón que abre un desplegable con
       // la lista completa; "Combos" queda como pestaña aparte, sin tocar.
-      const [menuCategoriasAbierto, setMenuCategoriasAbierto] = useState(false);
-      const [busquedaCategoria, setBusquedaCategoria] = useState('');
 
       // --- Combos: paquetes de varios productos existentes a un precio
       // especial -- ver migration_25_combos.sql en el repo de Delivery. No
@@ -1311,7 +1309,7 @@ const ES_RUTA_ADMIN = typeof window !== 'undefined' && esRutaAdmin(window.locati
         agregarCategoriaPersonalizada, agregarProductoAFormCombo, alternarActivoCombo,
         aplicarDescuentoRapidoCombo, aplicarPrecioCombo, boletasPendientesDeuda,
         cantidadEnCarritoPorCombo, cantidadEnCarritoPorProducto, categorias, centinelaGridRef,
-        cerrarEditorCombo, cerrarModalCombos, claseSegmento, combosActivos, combosDisponibles,
+        cerrarEditorCombo, cerrarModalCombos, combosActivos, combosDisponibles,
         conteoPorCategoria, costoNormalCombo, duplicarCombo, editarCombo, eliminarCombo,
         estadoCombos, estadoDeudorSel, filasTomaInventarioVisibles, guardarCombo,
         guardarVentasPendientesLS, hayMasEnGrid, historialPedidosFiltrado, limiteGrid, nuevoCombo,
@@ -1629,15 +1627,15 @@ const ES_RUTA_ADMIN = typeof window !== 'undefined' && esRutaAdmin(window.locati
 
           <Catalogo {...{
             abrirCierreCaja, abrirEdicionProducto, abrirEscanerParaVenta, abrirModalCombos,
-            abrirPedidosRetirar, agregarComboAlCarrito, bodegaNombre, busqueda, busquedaCategoria,
+            abrirPedidosRetirar, agregarComboAlCarrito, bodegaNombre, busqueda,
             cajeroSeleccionado, cambiarCantidadCarrito, cantidadEnCarritoPorCombo,
             cantidadEnCarritoPorProducto, cargandoProductos, cargarProductos, categoriaFiltro,
-            categorias, centinelaGridRef, claseSegmento, combosActivos, combosDisponibles,
+            categorias, centinelaGridRef, combosActivos, combosDisponibles,
             conteoPorCategoria, esAdmin, estadoCombos, handleClicProducto, handleKeyDownBusqueda,
-            hayMasEnGrid, inputBusquedaRef, limiteGrid, menuCategoriasAbierto, notificar,
+            hayMasEnGrid, inputBusquedaRef, limiteGrid, notificar,
             pedidosListosSinCargar, pedidosPorRetirarPendientes, productos, productosEnCombo,
-            productosFiltrados, setBusqueda, setBusquedaCategoria, setBusquedaMenu, setCategoriaFiltro,
-            menuMas, setIndiceMenu, setMenuCategoriasAbierto, setMenuMas, setModalInventarioInicial,
+            productosFiltrados, setBusqueda, setBusquedaMenu, setCategoriaFiltro,
+            menuMas, setIndiceMenu, setMenuMas, setModalInventarioInicial,
             setModalTurno, turnoActivo, usuarioActivo, verCombosDesdeTarjeta
           }} />
 
