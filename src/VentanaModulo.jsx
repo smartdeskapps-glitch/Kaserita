@@ -90,12 +90,27 @@ export default function VentanaModulo({
       {/* En celular las cifras van en una sola fila compacta (el encabezado pasa de ~131 a ~100 px). */}
       {visibles.length > 0 && (
         <dl className="flex flex-wrap gap-y-2.5 mt-3.5 sm:pl-[50px] max-md:mt-2 max-md:gap-y-1 max-md:flex-nowrap max-md:overflow-x-auto hide-scrollbar">
-          {visibles.map((c, i) => (
-            <div key={c.etiqueta} className={`shrink-0 ${i === 0 ? 'pr-5 sm:pr-6 max-md:pr-3.5' : 'px-5 sm:px-6 max-md:px-3.5 border-l border-[#dde4fa]'}`}>
-              <dt className="text-[11.5px] text-[#8f8cb0] whitespace-nowrap">{c.etiqueta}</dt>
-              <dd className={`text-lg max-md:text-[15px] leading-snug font-bold tracking-tight tabular-nums whitespace-nowrap ${TONOS[c.tono] || 'text-[#2d284b]'}`}>{c.valor}</dd>
-            </div>
-          ))}
+          {visibles.map((c, i) => {
+            const celda = `shrink-0 ${i === 0 ? 'pr-5 sm:pr-6 max-md:pr-3.5' : 'px-5 sm:px-6 max-md:px-3.5 border-l border-[#dde4fa]'}`;
+            const valor = `text-lg max-md:text-[15px] leading-snug font-bold tracking-tight tabular-nums whitespace-nowrap ${TONOS[c.tono] || 'text-[#2d284b]'}`;
+            // Con `onClick` la cifra es un botón (por ejemplo, para filtrar una lista) y `activo` la marca.
+            if (c.onClick) {
+              return (
+                <div key={c.etiqueta} className="shrink-0 mr-2 max-md:mr-1.5">
+                  <button type="button" onClick={c.onClick} aria-pressed={!!c.activo} className={`block text-left rounded-2xl px-3.5 py-1.5 max-md:px-3 transition-[transform,background-color,box-shadow] duration-150 active:scale-[0.97] focus-visible:outline-2 focus-visible:outline-[#5b4bd6] ${c.activo ? 'bg-white shadow-[0_0_0_2px_#5b4bd6]' : 'bg-[#f6f8ff] hover:bg-[#eaefff]'}`}>
+                    <span className="block text-[11.5px] text-[#78749c] whitespace-nowrap">{c.etiqueta}</span>
+                    <span className={`block ${valor}`}>{c.valor}</span>
+                  </button>
+                </div>
+              );
+            }
+            return (
+              <div key={c.etiqueta} className={celda}>
+                <dt className="text-[11.5px] text-[#78749c] whitespace-nowrap">{c.etiqueta}</dt>
+                <dd className={valor}>{c.valor}</dd>
+              </div>
+            );
+          })}
         </dl>
       )}
     </header>

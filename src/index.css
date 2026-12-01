@@ -848,3 +848,7 @@ button, [role="button"] {
   .kz-aviso, .kz-aviso-fila[data-dentro] .kz-aviso { transform: none; }
   .kz-aviso-fila { transition-duration: 1ms; }
 }
+
+/* Ficha de Fiados: al cambiar de cliente, solo un fundido corto (se hace decenas de veces al día). */
+.kz-ficha-entra { animation: kz-velo-entra 140ms ease-out both; }
+@media (prefers-reduced-motion: reduce) { .kz-ficha-entra { animation: none; } }

@@ -87,12 +87,31 @@ export default function FiadosModal({
   const visibles = React.useMemo(() => {
     const qd = busquedaDeudores.trim().toLowerCase();
     return filas
-      .filter((x) => (filtroDeudores === 'todos' || (filtroDeudores === 'deuda' && saldoDe(x.cl) > 0) || (filtroDeudores === 'venc' && tieneVencidas(x)) || (filtroDeudores === 'lim' && x.uso >= 0.8))
+      .filter((x) => (filtroDeudores === 'todos' || (filtroDeudores === 'deuda' && saldoDe(x.cl) > 0) || (filtroDeudores === 'venc' && tieneVencidas(x)) || (filtroDeudores === 'dia' && saldoDe(x.cl) > 0 && !tieneVencidas(x)) || (filtroDeudores === 'lim' && x.uso >= 0.8))
         && (!qd || String(x.cl.nombre_completo || '').toLowerCase().includes(qd) || String(x.cl.dni || '').includes(qd)))
       .sort(ordenDeudores === 'antigua' && conEstado
         ? (a, b) => (b.e && b.e.masVieja ? b.e.masVieja.diasTranscurridos : -1) - (a.e && a.e.masVieja ? a.e.masVieja.diasTranscurridos : -1)
         : (a, b) => saldoDe(b.cl) - saldoDe(a.cl) || String(a.cl.nombre_completo || '').localeCompare(String(b.cl.nombre_completo || '')));
   }, [filas, busquedaDeudores, filtroDeudores, ordenDeudores, conEstado]);
+
+  // Al abrir en pantalla ancha se elige solo al cliente con la boleta más vieja (o la mayor deuda): la ficha no
+  // queda vacía. En el celular se parte de la lista. Una vez por apertura: «Volver a la lista» se respeta.
+  const autoElegido = React.useRef(false);
+  React.useEffect(() => {
+    if (!modalCobrarDeudas) { autoElegido.current = false; return; }
+    if (autoElegido.current || deudorSeleccionado || cargandoDeudores || !conEstado) return;
+    if (typeof window === 'undefined' || !window.matchMedia('(min-width: 768px)').matches) return;
+    const dias = (x) => (x.e && x.e.masVieja ? x.e.masVieja.diasTranscurridos : -1);
+    const primero = filas
+      .filter((x) => saldoDe(x.cl) > 0)
+      .sort((a, b) => dias(b) - dias(a) || saldoDe(b.cl) - saldoDe(a.cl))[0];
+    if (!primero) return;
+    autoElegido.current = true;
+    setHojaPagoDeudor(false);
+    setPestana('cobrar');
+    abrirEdicionCliente(primero.cl);
+    seleccionarDeudor(primero.cl);
+  }, [modalCobrarDeudas, deudorSeleccionado, cargandoDeudores, conEstado, filas]);
 
   return (
     <>
@@ -102,8 +121,8 @@ export default function FiadosModal({
               {modalCobrarDeudas && (() => {
                 const avatar = (cl, tam) => <span className={`${tam} rounded-full bg-gradient-to-br ${gradienteDe(cl)} text-white grid place-items-center font-bold shrink-0 shadow-[inset_0_0_0_1px_rgba(255,255,255,0.25),0_6px_14px_-6px_rgba(20,10,50,0.4)]`}>{iniciales(cl.nombre_completo, '?')}</span>;
                 const linea = 'border-[#dde4fa]';
-                const botonSeg = (activo) => `h-[30px] max-md:h-9 px-3 rounded-full text-[12px] whitespace-nowrap flex items-center gap-1.5 transition ${activo ? 'bg-white text-[#2d284b] font-bold' : 'text-[#6b6890] font-semibold hover:text-[#2d284b]'}`;
-                const colorBarra = (uso) => (uso >= 1 ? 'bg-gradient-to-r from-[#e0565c] to-[#c0262d]' : uso >= 0.8 ? 'bg-gradient-to-r from-[#f0b24a] to-[#d98a14]' : 'bg-gradient-to-r from-[#aeb4cf] to-[#9a9dbd]');
+                const botonSeg = (activo) => `h-[30px] max-md:h-9 px-3 rounded-full text-[12px] whitespace-nowrap flex items-center gap-1.5 transition focus-visible:outline-2 focus-visible:outline-[#5b4bd6] ${activo ? 'bg-white text-[#2d284b] font-bold' : 'text-[#6b6890] font-semibold hover:text-[#2d284b]'}`;
+                const colorBarra = (uso) => (uso >= 1 ? 'bg-gradient-to-r from-[#e0565c] to-[#c0262d]' : uso >= 0.8 ? 'bg-gradient-to-r from-[#f0b24a] to-[#d98a14]' : 'bg-gradient-to-r from-[#b9aef8] to-[#8d7ff0]');
                 const botonFantasma = `h-12 px-6 rounded-full border-[1.5px] ${linea} bg-white hover:bg-[#f3f5ff] text-[13.5px] font-bold text-[#6b6890] inline-flex items-center justify-center gap-2 transition whitespace-nowrap`;
                 const botonFicha = 'h-[34px] px-3.5 rounded-full bg-[#f3f5ff] hover:bg-[#e6ebff] text-[#6b6890] text-[12px] font-bold inline-flex items-center gap-1.5 transition';
                 const labP = 'flex items-center justify-between gap-2 text-[11.5px] font-bold text-[#6b6890] mb-1.5';
@@ -111,6 +130,8 @@ export default function FiadosModal({
                 const chispa = <Chispa />;
                 const volverALista = () => { setDeudorSeleccionado(null); setClienteEditando(null); setBoletasDeudor([]); setPagoRegistrado(null); setHojaPagoDeudor(false); };
                 const cerrar = () => { volverALista(); setModalCobrarDeudas(false); };
+                // Tocar una tarjeta de arriba filtra la lista; tocarla otra vez vuelve a «Todos».
+                const alternarFiltro = (k) => setFiltroDeudores((f) => (f === k ? 'todos' : k));
                 const elegirCliente = (cl) => { setHojaPagoDeudor(false); setPestana('cobrar'); abrirEdicionCliente(cl); seleccionarDeudor(cl); };
                 const hayFicha = !!deudorSeleccionado;
                 const verDatos = pestana === 'datos' && esAdmin && !!formEditarCliente;
@@ -128,33 +149,34 @@ export default function FiadosModal({
                   const ultima = palabras.length > 1 ? palabras.pop() : '';
                   return (
                     <div className="min-w-0">
-                      <div className="flex flex-wrap items-center gap-3.5">
-                        {avatar(cl, 'w-[56px] h-[56px] md:w-[62px] md:h-[62px] text-[17px] md:text-[19px]')}
-                        <div className="min-w-0 flex-1 basis-[170px]">
-                          <h4 className="text-[22px] md:text-2xl font-light tracking-tight leading-tight truncate text-[#2d284b]">{palabras.join(' ')}{ultima && <> <b className="font-bold">{ultima}</b></>}</h4>
-                          <div className="flex flex-wrap gap-1.5 mt-1.5">
-                            {[`DNI ${cl.dni}`, cl.telefono || 'Sin teléfono', `Plazo ${Number(cl.dias_credito) || 30} días`].map((t) => <span key={t} className="text-[11px] font-semibold text-[#6b6890] bg-[#f3f5ff] rounded-full px-2.5 py-[3px]">{t}</span>)}
-                          </div>
+                      <div className="flex items-center gap-3">
+                        {avatar(cl, 'w-[44px] h-[44px] text-[15px]')}
+                        <div className="min-w-0 flex-1">
+                          <h4 className="text-[20px] font-light tracking-tight leading-tight truncate text-[#2d284b]">{palabras.join(' ')}{ultima && <> <b className="font-bold">{ultima}</b></>}</h4>
+                          <p className="text-[11.5px] text-[#78749c] mt-0.5 truncate">{[`DNI ${cl.dni}`, cl.telefono || 'Sin teléfono', `Plazo ${Number(cl.dias_credito) || 30} días`].join(' · ')}</p>
                         </div>
-                        <div className="text-left md:text-right shrink-0 w-full md:w-auto">
-                          <span className="block text-[11.5px] text-[#8f8cb0]">Deuda actual</span>
-                          <strong className={`block text-[34px] font-light tracking-[-0.03em] leading-none tabular-nums ${saldo > 0 ? 'text-[#c0262d]' : 'text-[#0f7b4a]'}`}>{dinero(saldo)}</strong>
+                        <div className="flex gap-1.5 shrink-0">
+                          <button type="button" onClick={descargarEstadoCuenta} aria-label="Descargar estado de cuenta en PDF" className={botonFicha}><IconoTrazo nombre="pdf" className="w-[14px] h-[14px]" /> <span className="max-md:hidden">PDF</span></button>
+                          <button type="button" onClick={() => enviarEstadoCuentaWhatsApp(cl)} aria-label="Enviar estado de cuenta por WhatsApp" className={botonFicha}><IconoTrazo nombre="chat" className="w-[14px] h-[14px]" /> <span className="max-md:hidden">WhatsApp</span></button>
                         </div>
                       </div>
-                      <div className="flex gap-2 mt-3">
-                        <button type="button" onClick={descargarEstadoCuenta} className={botonFicha}><IconoTrazo nombre="pdf" className="w-[14px] h-[14px]" /> PDF</button>
-                        <button type="button" onClick={() => enviarEstadoCuentaWhatsApp(cl)} className={botonFicha}><IconoTrazo nombre="chat" className="w-[14px] h-[14px]" /> WhatsApp</button>
+                      <div className="flex flex-wrap items-end gap-x-4 gap-y-1.5 mt-3.5">
+                        <div>
+                          <span className="block text-[11.5px] text-[#78749c]">{saldo > 0 ? 'Debe' : 'Deuda actual'}</span>
+                          <strong className={`block text-[32px] font-extrabold tracking-[-0.03em] leading-none tabular-nums ${saldo > 0 ? 'text-[#2d284b]' : 'text-[#0f7b4a]'}`}>{dinero(saldo)}</strong>
+                        </div>
+                        {v0 && (
+                          <span title={`La boleta ${v0.nro_boleta} pasó su plazo hace ${v0.diasVencido} día${v0.diasVencido > 1 ? 's' : ''}`} className="mb-0.5 inline-flex items-center gap-1.5 text-[11.5px] font-bold text-[#c0262d] bg-[#fde0e5] rounded-full px-3 py-[5px]"><i className="fa-solid fa-triangle-exclamation text-[10px]"></i>{dinero(e.vencidoMonto)} vencido · hace {v0.diasVencido} d</span>
+                        )}
+                        {saldo > 0 && e && !v0 && <span className="mb-0.5 text-[11.5px] font-bold text-[#0f7b4a] bg-[#dcf3e6] rounded-full px-3 py-[5px]">Dentro del plazo</span>}
                       </div>
                       {limite > 0 ? (
-                        <div className="mt-3">
-                          <div className="h-1.5 rounded-full bg-[#e8ecf7] overflow-hidden"><i className="block h-full rounded-full bg-gradient-to-r from-[#ffb3c0] to-[#ff7f94]" style={{ width: `${Math.min(100, uso * 100)}%` }}></i></div>
-                          <div className="flex justify-between gap-2 flex-wrap text-[11.5px] text-[#8f8cb0] mt-1.5"><span>Usa {Math.round(uso * 100)}% de su crédito · disponible {dinero(Math.max(0, limite - saldo))}</span><span>Límite {dinero(limite)}</span></div>
+                        <div className="flex items-center gap-3 mt-2.5 text-[11.5px] text-[#78749c]">
+                          <div className="h-1.5 rounded-full bg-[#e8ecf7] overflow-hidden w-full max-w-[240px]"><i className={`block h-full rounded-full ${colorBarra(uso)}`} style={{ width: `${Math.min(100, uso * 100)}%` }}></i></div>
+                          <span className="min-w-0">Usa {Math.round(uso * 100)}% · disponible {dinero(Math.max(0, limite - saldo))} de {dinero(limite)}</span>
                         </div>
                       ) : (
-                        <p className="text-[11.5px] text-[#8f8cb0] mt-3">Sin límite de crédito: no se le puede fiar hasta que le pongas uno.</p>
-                      )}
-                      {v0 && (
-                        <p className="flex gap-2 items-start text-xs text-[#c0262d] bg-[#fde0e5] rounded-[14px] px-3 py-2 mt-2.5 leading-snug"><i className="fa-solid fa-triangle-exclamation mt-0.5"></i><span><b>{dinero(e.vencidoMonto)} vencido.</b> La boleta {v0.nro_boleta} pasó su plazo hace {v0.diasVencido} día{v0.diasVencido > 1 ? 's' : ''}.</span></p>
+                        <p className="text-[11.5px] text-[#78749c] mt-2.5">Sin límite de crédito: no se le puede fiar hasta que le pongas uno.</p>
                       )}
                     </div>
                   );
@@ -205,7 +227,7 @@ export default function FiadosModal({
                   const etiquetaBoton = abono > 0 && !excede ? `Registrar pago de ${dinero(abono)}` : 'Registrar pago';
 
                   // Formulario del pago: en el celular va dentro de una hoja que sube desde abajo.
-                  const formularioPago = (
+                  const formularioPago = (conBoton) => (
                     <>
                       <label className={`flex items-center gap-2.5 h-[64px] rounded-[18px] px-[18px] transition cursor-text bg-white ${excede ? 'ring-2 ring-[#c0262d] bg-[#fdf6f6]' : `ring-[1.5px] ring-[#dde4fa] focus-within:ring-2 focus-within:ring-[#5b4bd6]`}`}>
                         <span className="text-[22px] font-medium text-[#8f8cb0]">S/</span>
@@ -223,9 +245,11 @@ export default function FiadosModal({
                       <p className="mt-2 text-xs text-[#8f8cb0] min-h-[16px]">
                         {abono > 0 && !excede && e.pendientesAsc.length > 0 ? (cob.cubiertas === 0 ? 'No alcanza para cubrir una boleta completa; queda como pago a cuenta.' : `Cubre ${cob.cubiertas} de ${e.pendientesAsc.length} boleta${e.pendientesAsc.length > 1 ? 's' : ''} pendiente${e.pendientesAsc.length > 1 ? 's' : ''} (las más antiguas primero).`) : ''}
                       </p>
-                      <button type="button" onClick={() => setConfirmandoPagoDeudor(true)} disabled={!(abono > 0) || excede} className="kz-pri mt-1.5 w-full h-[52px] text-[14.5px] font-semibold inline-flex items-center justify-center gap-2">
-                        <span>{etiquetaBoton}</span>{chispa}
-                      </button>
+                      {conBoton && (
+                        <button type="button" onClick={() => setConfirmandoPagoDeudor(true)} disabled={!(abono > 0) || excede} className="kz-pri mt-1.5 w-full h-[52px] text-[14.5px] font-semibold inline-flex items-center justify-center gap-2">
+                          <span>{etiquetaBoton}</span>{chispa}
+                        </button>
+                      )}
                     </>
                   );
 
@@ -288,7 +312,7 @@ export default function FiadosModal({
                             {saldo > 0 ? (
                               <div className="hidden md:block rounded-[22px] bg-[#f6f8ff] p-4 shrink-0">
                                 <h5 className="text-sm font-bold text-[#2d284b] mb-2.5">Registrar pago</h5>
-                                {formularioPago}
+                                {formularioPago(false)}
                               </div>
                             ) : (
                               <div className="shrink-0 text-center text-[13.5px] text-[#8f8cb0] leading-snug py-6">
@@ -300,6 +324,7 @@ export default function FiadosModal({
                             <div className="shrink-0">
                               <div className="flex items-baseline justify-between gap-2 mb-1.5">
                                 <h5 className="text-sm font-bold text-[#2d284b]">{mostrarHistorialCompletoDeuda ? 'Historial de compras a crédito' : 'Boletas pendientes'}</h5>
+                                {abono > 0 && !excede && !mostrarHistorialCompletoDeuda && <span className="mr-auto ml-3 hidden sm:inline-flex items-center gap-1.5 text-[11px] text-[#78749c]"><i className="w-2 h-2 rounded-full bg-[#0f7b4a]"></i>la cubre este pago</span>}
                                 {e.boletas.some((b) => b.pagada) && (
                                   <button type="button" onClick={() => setMostrarHistorialCompletoDeuda((x) => !x)} className="text-[12.5px] font-bold text-[#5b4bd6] hover:underline shrink-0">
                                     {mostrarHistorialCompletoDeuda ? 'Ver solo pendientes' : `Ver historial completo (${e.boletas.length})`}
@@ -349,6 +374,14 @@ export default function FiadosModal({
                             )}
                           </div>
 
+                          {/* PC: el botón de cobrar queda fijo abajo, siempre a la vista (antes había que bajar hasta él) */}
+                          {saldo > 0 && (
+                            <div className="hidden md:block shrink-0 px-7 py-3.5 bg-white border-t border-[#dde4fa] relative z-[2] shadow-[0_-10px_20px_-16px_rgba(45,40,75,0.35)]">
+                              <button type="button" onClick={() => setConfirmandoPagoDeudor(true)} disabled={!(abono > 0) || excede} className="kz-pri w-full h-[50px] text-[14.5px] font-semibold inline-flex items-center justify-center gap-2">
+                                <span>{etiquetaBoton}</span>{chispa}
+                              </button>
+                            </div>
+                          )}
                           {/* Celular: botón fijo abajo y hoja que sube para registrar el pago */}
                           {saldo > 0 && (
                             <div className="md:hidden shrink-0 px-4 pt-3 pb-4 bg-white border-t border-[#dde4fa] relative z-[2]">
@@ -376,7 +409,7 @@ export default function FiadosModal({
                                 <div className="w-10 h-1 rounded-sm bg-[#c5bcff] mx-auto mb-3.5"></div>
                                 <h5 className="text-lg font-bold tracking-tight text-[#2d284b]">Registrar pago</h5>
                                 <p className="text-[13px] text-[#6b6890] mt-0.5 mb-3.5">{cl.nombre_completo} · Deuda {dinero(saldo)}</p>
-                                {formularioPago}
+                                {formularioPago(true)}
                               </div>
                             </div>
                           )}
@@ -392,9 +425,9 @@ export default function FiadosModal({
                     titulo="Fiados"
                     subtitulo={`${clientesLista.length} ${clientesLista.length === 1 ? 'cliente' : 'clientes'} · ${nConDeuda === 0 ? 'ninguno con deuda' : `${nConDeuda} con deuda`}`}
                     cifras={[
-                      { etiqueta: 'Por cobrar', valor: dinero(totalPorCobrar) },
-                      conEstado && totalPorCobrar > 0 && { etiqueta: 'Vencido', valor: dinero(totalVencido), tono: totalVencido > 0 ? 'mal' : 'ok' },
-                      conEstado && totalPorCobrar > 0 && { etiqueta: 'Al día', valor: dinero(Math.max(0, totalPorCobrar - totalVencido)) },
+                      { etiqueta: 'Por cobrar', valor: dinero(totalPorCobrar), onClick: () => alternarFiltro('deuda'), activo: filtroDeudores === 'deuda' },
+                      conEstado && totalPorCobrar > 0 && { etiqueta: 'Vencido', valor: dinero(totalVencido), tono: totalVencido > 0 ? 'mal' : 'ok', onClick: () => alternarFiltro('venc'), activo: filtroDeudores === 'venc' },
+                      conEstado && totalPorCobrar > 0 && { etiqueta: 'Al día', valor: dinero(Math.max(0, totalPorCobrar - totalVencido)), onClick: () => alternarFiltro('dia'), activo: filtroDeudores === 'dia' },
                     ]}
                     izquierda={hayFicha && !pagoRegistrado && (
                       <button type="button" onClick={volverALista} aria-label="Volver a la lista" className="md:hidden w-[38px] h-[38px] rounded-full bg-[#f3f5ff] text-[#6b6890] grid place-items-center shrink-0"><i className="fa-solid fa-chevron-left text-xs"></i></button>
@@ -430,7 +463,7 @@ export default function FiadosModal({
                                   <button type="button" onClick={() => setFiltroDeudores('todos')} className={botonSeg(filtroDeudores === 'todos')}>Todos <span className="text-[11px] text-[#8f8cb0] font-medium">{filas.length}</span></button>
                                   <button type="button" onClick={() => setFiltroDeudores('deuda')} className={botonSeg(filtroDeudores === 'deuda')}>Con deuda <span className="text-[11px] text-[#8f8cb0] font-medium">{nConDeuda}</span></button>
                                   {conEstado && <button type="button" onClick={() => setFiltroDeudores('venc')} className={botonSeg(filtroDeudores === 'venc')}>Vencidos <span className="text-[11px] text-[#8f8cb0] font-medium">{nVencidos}</span></button>}
-                                  <button type="button" onClick={() => setFiltroDeudores('lim')} className={botonSeg(filtroDeudores === 'lim')}>Cerca del límite <span className="text-[11px] text-[#8f8cb0] font-medium">{nCercaLimite}</span></button>
+                                  {(nCercaLimite > 0 || filtroDeudores === 'lim') && <button type="button" onClick={() => setFiltroDeudores('lim')} className={botonSeg(filtroDeudores === 'lim')}>Cerca del límite <span className="text-[11px] text-[#8f8cb0] font-medium">{nCercaLimite}</span></button>}
                                 </div>
                                 <div className="flex justify-between items-center gap-2 text-xs text-[#8f8cb0]">
                                   <span>{visibles.length} resultado{visibles.length === 1 ? '' : 's'}{esAdmin && <> · <button type="button" onClick={exportarClientesExcel} className="font-bold text-[#2d284b] hover:text-[#5b4bd6] inline-flex items-center gap-1 transition"><i className="fa-solid fa-file-excel"></i> Exportar</button></>}</span>
@@ -447,13 +480,13 @@ export default function FiadosModal({
                                   const pend = e ? e.pendientesAsc.length : 0;
                                   const elegido = deudorSeleccionado?.id === cl.id;
                                   return (
-                                    <button type="button" key={cl.id} onClick={() => elegirCliente(cl)} className={`grid grid-cols-[42px_minmax(0,1fr)_auto] gap-3 items-center w-full text-left px-2.5 py-2.5 rounded-[18px] mb-0.5 border transition ${elegido ? 'md:bg-[#f3f5ff] md:border-[#dde4fa] border-transparent' : 'border-transparent hover:bg-[#f6f8ff]'}`}>
+                                    <button type="button" key={cl.id} onClick={() => elegirCliente(cl)} className={`grid grid-cols-[42px_minmax(0,1fr)_auto] gap-3 items-center w-full text-left px-2.5 py-2.5 rounded-[18px] mb-0.5 border transition focus-visible:outline-2 focus-visible:outline-[#5b4bd6] ${elegido ? 'md:bg-[#f3f5ff] md:border-[#dde4fa] border-transparent' : 'border-transparent hover:bg-[#f6f8ff]'}`}>
                                       {avatar(cl, 'w-[42px] h-[42px] text-[13px]')}
                                       <span className="min-w-0">
                                         <span className="block text-[13.5px] font-bold text-[#2d284b] tracking-tight leading-tight truncate">{cl.nombre_completo}</span>
                                         <span className={`block text-[11.5px] mt-0.5 truncate ${venc ? 'text-[#c0262d] font-semibold' : 'text-[#8f8cb0]'}`}>
                                           {e
-                                            ? (venc ? `Vencida hace ${e.vencidas[0].diasVencido} d · ${pend} boleta${pend === 1 ? '' : 's'}` : e.masVieja ? `Debe desde hace ${e.masVieja.diasTranscurridos} d · ${pend} boleta${pend === 1 ? '' : 's'}` : 'Sin boletas a crédito')
+                                            ? (venc ? `Vencida ${e.vencidas[0].diasVencido} d · ${pend} boleta${pend === 1 ? '' : 's'}` : e.masVieja ? `Hace ${e.masVieja.diasTranscurridos} d · ${pend} boleta${pend === 1 ? '' : 's'} · en plazo` : 'Sin boletas a crédito')
                                             : `DNI ${cl.dni}${cl.telefono ? ` · ${cl.telefono}` : ''}`}
                                         </span>
                                       </span>
@@ -472,7 +505,7 @@ export default function FiadosModal({
                                 })}
                               </div>
                             </div>
-                            <div className={`${hayFicha ? 'flex' : 'hidden md:flex'} flex-col min-h-0 relative`}>
+                            <div key={deudorSeleccionado ? deudorSeleccionado.id : 'ninguno'} className={`${hayFicha ? 'flex' : 'hidden md:flex'} flex-col min-h-0 relative kz-ficha-entra`}>
                               {fichaCliente && <div className={`shrink-0 px-4 sm:px-6 pt-5 pb-4 border-b ${linea}`}>{fichaCliente}</div>}
                               {cuerpoFicha}
                             </div>
