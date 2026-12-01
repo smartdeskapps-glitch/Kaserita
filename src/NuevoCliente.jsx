@@ -120,7 +120,7 @@ export default function NuevoCliente({
               <div className="flex items-center justify-between gap-2.5">
                 <div className="flex-1 min-w-0">
                   <p className="text-[13px] font-bold text-[#2d284b]">Límite de crédito</p>
-                  <p className="text-[11.5px] text-[#8f8cb0] mt-px">Hasta cuánto le podés fiar</p>
+                  <p className="text-[11.5px] text-[#8f8cb0] mt-px">Hasta cuánto le puedes fiar</p>
                 </div>
                 <div className="shrink-0 flex items-center gap-1.5 text-[#2d284b]">
                   <span className="text-[13px] font-semibold text-[#6b6890]">S/</span>
@@ -152,7 +152,7 @@ export default function NuevoCliente({
                 ))}
               </div>
             </div>
-            <p className="mx-1 mt-3 text-[11.5px] leading-snug text-[#8f8cb0]">Plazo de pago: 30 días. Después lo podés cambiar desde Fiados → Datos.</p>
+            <p className="mx-1 mt-3 text-[11.5px] leading-snug text-[#8f8cb0]">Plazo de pago: 30 días. Después lo puedes cambiar desde Fiados → Datos.</p>
           </div>
         </div>
 

@@ -433,7 +433,7 @@ export default function FiadosModal({
                       <button type="button" onClick={volverALista} aria-label="Volver a la lista" className="md:hidden w-[38px] h-[38px] rounded-full bg-[#f3f5ff] text-[#6b6890] grid place-items-center shrink-0"><i className="fa-solid fa-chevron-left text-xs"></i></button>
                     )}
                     acciones={(
-                      <button type="button" onClick={() => setModalNuevoCliente(true)} className={`kz-pri h-10 px-4 text-[13px] font-bold items-center gap-2 shrink-0 ${hayFicha ? 'hidden md:inline-flex' : 'inline-flex'}`}><i className="fa-solid fa-plus text-[11px]"></i><span>Nuevo<span className="hidden sm:inline"> cliente</span></span></button>
+                      <button type="button" onClick={() => setModalNuevoCliente(true)} aria-label="Nuevo cliente" className={`h-[34px] max-md:h-10 max-md:w-10 px-3.5 max-md:px-0 rounded-full bg-[#f3f5ff] hover:bg-[#e6ebff] text-[#2d284b] text-[12.5px] font-bold items-center justify-center gap-1.5 shrink-0 transition-[transform,background-color] duration-150 active:scale-[0.97] focus-visible:outline-2 focus-visible:outline-[#5b4bd6] ${hayFicha ? 'hidden md:inline-flex' : 'inline-flex'}`}><i className="fa-solid fa-plus text-[11px]"></i><span className="max-md:hidden">Nuevo cliente</span></button>
                     )}
                     onClose={cerrar}
                     alto="h-[95dvh] max-h-[780px]"
