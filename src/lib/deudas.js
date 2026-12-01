@@ -26,6 +26,12 @@ export const estadoDeudor = ({ saldo, diasCredito }, boletas, ahora = Date.now()
   });
   const pendientesAsc = conEstado.filter((b) => !b.pagada);
   const vencidas = pendientesAsc.filter((b) => b.vencida);
+  const parcial = Math.max(0, redondear2(montoYaPagado - sumaPagadas));
+  // Lo vencido es lo que se debe de esas boletas: el total menos lo ya abonado a la primera pendiente. Si hay
+  // alguna vencida, la primera pendiente (la más vieja) es una de ellas, así que ese abono les corresponde.
+  const vencidoMonto = vencidas.length === 0
+    ? 0
+    : Math.max(0, redondear2(vencidas.reduce((acc, b) => acc + Number(b.total_venta), 0) - parcial));
   return {
     // Todas, de la más nueva a la más vieja.
     boletas: [...conEstado].sort((a, b) => new Date(b.fecha_hora) - new Date(a.fecha_hora)),
@@ -33,8 +39,8 @@ export const estadoDeudor = ({ saldo, diasCredito }, boletas, ahora = Date.now()
     pendientesAsc,
     vencidas,
     // Lo ya abonado a la primera boleta pendiente (pago a cuenta).
-    parcial: Math.max(0, redondear2(montoYaPagado - sumaPagadas)),
-    vencidoMonto: redondear2(vencidas.reduce((acc, b) => acc + Number(b.total_venta), 0)),
+    parcial,
+    vencidoMonto,
     masVieja: pendientesAsc[0] || null
   };
 };

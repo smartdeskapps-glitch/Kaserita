@@ -394,7 +394,7 @@ export default function FiadosModal({
                     cifras={[
                       { etiqueta: 'Por cobrar', valor: dinero(totalPorCobrar) },
                       conEstado && totalPorCobrar > 0 && { etiqueta: 'Vencido', valor: dinero(totalVencido), tono: totalVencido > 0 ? 'mal' : 'ok' },
-                      conEstado && totalPorCobrar > 0 && { etiqueta: 'Al día', valor: dinero(totalPorCobrar - totalVencido) },
+                      conEstado && totalPorCobrar > 0 && { etiqueta: 'Al día', valor: dinero(Math.max(0, totalPorCobrar - totalVencido)) },
                     ]}
                     izquierda={hayFicha && !pagoRegistrado && (
                       <button type="button" onClick={volverALista} aria-label="Volver a la lista" className="md:hidden w-[38px] h-[38px] rounded-full bg-[#f3f5ff] text-[#6b6890] grid place-items-center shrink-0"><i className="fa-solid fa-chevron-left text-xs"></i></button>

@@ -48,6 +48,22 @@ describe('estadoDeudor', () => {
     expect(pagada.vencidas).toHaveLength(0);
   });
 
+  it('lo vencido descuenta lo ya abonado a la primera boleta (nunca supera la deuda)', () => {
+    // A (vencida, 128.5) con 60 abonados: se debe 68.5 de A, y B y C aún están dentro del plazo.
+    const e = estadoDeudor({ saldo: 404.9, diasCredito: 30 }, [A, B, C], AHORA);
+    expect(e.parcial).toBe(60);
+    expect(e.vencidoMonto).toBe(68.5);
+    expect(e.vencidoMonto).toBeLessThanOrEqual(404.9);
+    // Con plazo corto vencen A y B: 128.5 + 96.4 - 60.
+    const corto = estadoDeudor({ saldo: 404.9, diasCredito: 15 }, [A, B, C], AHORA);
+    expect(corto.vencidoMonto).toBe(164.9);
+  });
+
+  it('con todo vencido, lo vencido es igual a la deuda', () => {
+    const e = estadoDeudor({ saldo: 404.9, diasCredito: 5 }, [A, B, C], AHORA);
+    expect(e.vencidoMonto).toBe(404.9);
+  });
+
   it('sin boletas no hay nada pendiente ni vencido', () => {
     const e = estadoDeudor({ saldo: 0, diasCredito: 30 }, [], AHORA);
     expect(e.pendientesAsc).toEqual([]);
