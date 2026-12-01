@@ -25,7 +25,7 @@ export default function useDashboard({
     if (venta.anulada) return;
     const ok = await pedirConfirmacion({
       titulo: 'Anular boleta',
-      mensaje: `¿Estás seguro de ANULAR la boleta ${venta.nro_boleta}? Esta acción no se puede deshacer.`,
+      mensaje: `¿Estás seguro de ANULAR la boleta ${venta.nro_boleta} por S/ ${Number(venta.total_venta).toFixed(2)}? Esta acción no se puede deshacer.`,
       textoBoton: 'Sí, anular',
       peligroso: true
     });

@@ -852,3 +852,8 @@ button, [role="button"] {
 /* Ficha de Fiados: al cambiar de cliente, solo un fundido corto (se hace decenas de veces al día). */
 .kz-ficha-entra { animation: kz-velo-entra 140ms ease-out both; }
 @media (prefers-reduced-motion: reduce) { .kz-ficha-entra { animation: none; } }
+
+/* Menú «⋯» de las filas (Historial): nace desde su botón, no desde el centro. */
+.kz-menu-pop { transform-origin: top right; animation: kz-menu-pop 120ms var(--ease-out) both; }
+@keyframes kz-menu-pop { from { opacity: 0; transform: scale(0.97); } }
+@media (prefers-reduced-motion: reduce) { .kz-menu-pop { animation: kz-velo-entra 120ms ease both; } }
