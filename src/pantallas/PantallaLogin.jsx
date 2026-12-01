@@ -1,9 +1,10 @@
 // Pantalla de inicio de sesión: solo con Google, tanto en /pos como en /admin (superadmin).
 // Extraído de src/main.jsx: mismo JSX; recibe por props lo que usa del POS.
 import React from 'react';
+import Avisos from '../Avisos.jsx';
 
 export default function PantallaLogin({
-  authTab, kgSyncDelayRef, revelarLogin, sbClient, toast,
+  authTab, kgSyncDelayRef, revelarLogin, sbClient,
   rutaAdmin, sinAccesoAdmin
 }) {
   // /admin con una sesión de Google que no es de super_admins: aviso, sin cerrar la sesión.
@@ -32,12 +33,7 @@ export default function PantallaLogin({
   }
   return (
     <div className="min-h-dvh bg-stone-50 flex flex-col md:flex-row select-none">
-      {toast.visible && (
-        <div className={`fixed top-6 inset-x-4 md:inset-x-auto md:right-6 md:max-w-xs z-50 flex items-center gap-2.5 px-4 py-3 rounded-xl shadow-xl border-l-4 bg-white text-xs font-semibold ${toast.tipo === 'error' ? 'border-rose-500 text-rose-700' : 'border-emerald-500 text-emerald-700'}`}>
-          <i className={`fa-solid ${toast.tipo === 'error' ? 'fa-circle-exclamation' : 'fa-circle-check'} text-sm shrink-0`}></i>
-          {toast.texto}
-        </div>
-      )}
+      <Avisos />
 
       {/* Panel de marca */}
       <div

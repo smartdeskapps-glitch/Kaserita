@@ -10,7 +10,7 @@ export default function DialogosGenericos({
     <>
       {/* Modal genérico: reemplazo de prompt() nativo */}
       {modalPrompt && (
-        <div className="fixed inset-0 bg-stone-900/30 backdrop-blur-sm flex items-center justify-center z-[100] p-4">
+        <div className="fixed inset-0 kz-velo flex items-center justify-center z-[100] p-4">
           <div className="bg-gradient-to-br from-[#eef1fb] via-[#f8f9fd] to-[#f4f5fa] border border-white/80 rounded-[28px] max-w-sm w-full p-5 shadow-2xl space-y-3">
             <h3 className="text-lg font-bold text-stone-900">{modalPrompt.titulo}</h3>
             {modalPrompt.mensaje && <p className="text-xs text-stone-600">{modalPrompt.mensaje}</p>}
@@ -45,7 +45,7 @@ export default function DialogosGenericos({
 
       {/* Modal genérico: reemplazo de confirm() nativo */}
       {modalConfirmar && (
-        <div className="fixed inset-0 bg-stone-900/30 backdrop-blur-sm flex items-center justify-center z-[100] p-4">
+        <div className="fixed inset-0 kz-velo flex items-center justify-center z-[100] p-4">
           <div className="bg-gradient-to-br from-[#eef1fb] via-[#f8f9fd] to-[#f4f5fa] border border-white/80 rounded-[28px] max-w-sm w-full p-5 shadow-2xl space-y-3">
             <h3 className="text-lg font-bold text-stone-900">{modalConfirmar.titulo}</h3>
             <p className="text-xs text-stone-600">{modalConfirmar.mensaje}</p>

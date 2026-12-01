@@ -1,22 +1,18 @@
 // Avisos flotantes: notificación (toast), versión nueva, caja de un día anterior y modo sin conexión.
 // Extraído de src/main.jsx: mismo JSX; recibe por props lo que usa del POS.
 import React from 'react';
+import Avisos from '../Avisos.jsx';
 import { antiguedadTurno } from '../lib/turnos.js';
 
 export default function AvisosSuperiores({
   abrirCierreCaja, avisoVersionOculto, enLinea, modalCierreCaja, setAvisoVersionOculto,
-  sincronizandoVentas, sincronizarVentasPendientes, toast, turnoActivo, ventasPendientesSync,
+  sincronizandoVentas, sincronizarVentasPendientes, turnoActivo, ventasPendientesSync,
   versionNueva
 }) {
   return (
     <>
       {/* Toast */}
-      {toast.visible && (
-        <div className={`fixed top-[4.75rem] inset-x-4 md:top-4 md:inset-x-auto md:right-4 md:max-w-xs z-[100] pointer-events-none flex items-center gap-2.5 px-4 py-3 rounded-xl shadow-xl border-l-4 bg-white text-xs font-semibold ${toast.tipo === 'error' ? 'border-rose-500 text-rose-700' : 'border-emerald-500 text-emerald-700'}`}>
-          <i className={`fa-solid ${toast.tipo === 'error' ? 'fa-circle-exclamation' : 'fa-circle-check'} text-sm shrink-0`}></i>
-          {toast.texto}
-        </div>
-      )}
+      <Avisos clase="fixed top-[4.75rem] inset-x-4 md:top-4 md:inset-x-auto md:right-4 md:w-72 z-[100]" traspasable />
 
       {versionNueva && !avisoVersionOculto && (
         <div role="status" className="fixed bottom-4 inset-x-4 md:inset-x-auto md:right-4 md:max-w-sm z-[95] flex items-center gap-3 px-4 py-3 rounded-2xl bg-white border border-[#e6e9f5] shadow-2xl">

@@ -121,7 +121,7 @@ export default function VentanaModulo({
   }
 
   return (
-    <div className={`pantalla-movil fixed inset-0 bg-stone-900/30 backdrop-blur-sm flex items-center justify-center ${z} p-2 sm:p-4`} onClick={onFondo}>
+    <div className={`pantalla-movil fixed inset-0 kz-velo flex items-center justify-center ${z} p-2 sm:p-4`} onClick={onFondo}>
       <div onClick={onFondo ? (e) => e.stopPropagation() : undefined} className={`pantalla-movil-panel bg-white rounded-[26px] ${ancho} w-full ${alto} shadow-2xl flex flex-col overflow-hidden`}>
         {cabecera}
         {cuerpo}

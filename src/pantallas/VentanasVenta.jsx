@@ -14,7 +14,7 @@ export default function VentanasVenta({
     <>
       {/* Modal: Boleta Emitida -- ticket con muescas y borde en festón */}
       {ventaCompletada && (
-        <div className="fixed inset-0 bg-stone-900/30 backdrop-blur-sm z-50 overflow-y-auto">
+        <div className="fixed inset-0 kz-velo z-50 overflow-y-auto">
           <div className="min-h-full flex items-center justify-center p-4">
             <div className="bol-ticket">
               <div className="bol-a">
@@ -115,7 +115,7 @@ export default function VentanasVenta({
 
       {/* Modal: Reimpresión de Boleta desde el Historial */}
       {reciboReimpresion && (
-        <div className="fixed inset-0 bg-stone-900/30 backdrop-blur-sm flex items-center justify-center z-50 p-4">
+        <div className="fixed inset-0 kz-velo flex items-center justify-center z-50 p-4">
           <div className="bg-white rounded-[26px] max-w-sm w-full p-5 shadow-2xl space-y-4">
             <div className="flex items-center gap-3">
               <span className="w-[42px] h-[42px] rounded-xl bg-[#f1efff] text-[#5b4bd6] grid place-items-center shrink-0"><IconoTrazo nombre="print" className="w-5 h-5" /></span>

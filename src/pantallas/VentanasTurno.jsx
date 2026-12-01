@@ -33,7 +33,7 @@ export default function VentanasTurno({
         const atajo = (activo) => `px-3 py-1.5 rounded-xl border-[1.5px] text-[12.5px] font-bold transition ${activo ? 'border-[#5b4bd6] bg-[#ebf0ff] text-[#2d284b]' : 'border-stone-200 bg-white hover:bg-[#ebf0ff] hover:border-[#d2d9f5]'}`;
         const esIgual = (v) => !conteoActivo && !montoInvalido && montoNum === v;
         return (
-          <div className="pantalla-movil fixed inset-0 bg-stone-900/30 backdrop-blur-sm flex items-center justify-center z-50 p-2 sm:p-4">
+          <div className="pantalla-movil fixed inset-0 kz-velo flex items-center justify-center z-50 p-2 sm:p-4">
             <div className="pantalla-movil-panel bg-gradient-to-br from-[#eef1fb] via-[#f8f9fd] to-[#f4f5fa] border border-white/80 rounded-[28px] max-w-md w-full shadow-2xl max-h-[94dvh] flex flex-col overflow-hidden">
               <div className="bg-white border-b border-stone-100 px-4 sm:px-5 py-3.5 shrink-0 flex items-center gap-3">
                 <span className="w-11 h-11 rounded-[14px] bg-[#ebf0ff] text-[#5b4bd6] grid place-items-center text-xl shrink-0"><i className="fa-solid fa-cash-register"></i></span>
@@ -111,7 +111,7 @@ export default function VentanasTurno({
           selector de arriba desbloquearía el panel completo sin pedir
           nada. */}
       {cajeroPendientePin && (
-        <div className="fixed inset-0 bg-stone-900/30 backdrop-blur-sm flex items-center justify-center z-[60] p-4">
+        <div className="fixed inset-0 kz-velo flex items-center justify-center z-[60] p-4">
           <div className="bg-gradient-to-br from-[#eef1fb] via-[#f8f9fd] to-[#f4f5fa] border border-white/80 rounded-[28px] max-w-xs w-full p-5 shadow-2xl space-y-3">
             <h3 className="text-sm font-bold text-stone-900 flex items-center gap-2">
               <i className="fa-solid fa-lock text-orange-600"></i> PIN de {cajeroPendientePin.nombre}
@@ -156,7 +156,7 @@ export default function VentanasTurno({
       {cajasAbiertasAviso && (() => {
         const iniciales = (n) => String(n || '?').trim().split(/\s+/).slice(0, 2).map((w) => w[0]).join('').toUpperCase();
         return (
-          <div className="fixed inset-0 bg-stone-900/30 backdrop-blur-sm flex items-center justify-center z-50 p-2 sm:p-4">
+          <div className="fixed inset-0 kz-velo flex items-center justify-center z-50 p-2 sm:p-4">
             <div className="bg-gradient-to-br from-[#eef1fb] via-[#f8f9fd] to-[#f4f5fa] border border-white/80 rounded-[28px] max-w-lg w-full shadow-2xl max-h-[94dvh] flex flex-col overflow-hidden">
               <div className="bg-white border-b border-stone-100 px-4 sm:px-5 py-3.5 shrink-0 flex items-center gap-3">
                 <span className="w-11 h-11 rounded-[14px] bg-[#ebf0ff] text-[#5b4bd6] grid place-items-center text-xl shrink-0"><i className="fa-solid fa-cash-register"></i></span>
@@ -203,7 +203,7 @@ export default function VentanasTurno({
 
       {/* Aviso: tu caja sigue abierta de un día anterior */}
       {avisoTurnoViejo && (
-        <div className="fixed inset-0 bg-stone-900/30 backdrop-blur-sm flex items-center justify-center z-50 p-4" role="alertdialog" aria-modal="true">
+        <div className="fixed inset-0 kz-velo flex items-center justify-center z-50 p-4" role="alertdialog" aria-modal="true">
           <div className="bg-gradient-to-br from-[#eef1fb] via-[#f8f9fd] to-[#f4f5fa] border border-white/80 rounded-[28px] max-w-sm w-full p-6 shadow-2xl space-y-4 text-center">
             <div className="w-14 h-14 mx-auto bg-amber-100 rounded-full flex items-center justify-center">
               <i className="fa-solid fa-triangle-exclamation text-amber-600 text-xl"></i>

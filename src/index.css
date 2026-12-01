@@ -811,3 +811,40 @@ button, [role="button"] {
   .pestana-entra { animation: none; }
   @keyframes vista-modulo-fundido { from { opacity: 0; } }
 }
+
+/* ===== Ventanas (modales) y avisos: entrada y salida =====
+   Las capas de fondo de las ventanas llevan `.kz-velo` (color de marca, sin desenfoque: animar un backdrop-filter
+   cuesta mucho en celulares modestos). Entra el velo (160 ms) y la hoja (200 ms, de 97 % y transparente a su
+   tamaño) con ease-out fuerte. Al cerrar, src/lib/salidaVentanas.js deja una copia con `data-sale` que sale
+   más rápido (120 ms) y se quita sola. En el celular, las ventanas a pantalla completa (.pantalla-movil-panel)
+   mantienen su entrada subiendo y salen bajando. Con movimiento reducido: solo fundido. */
+.kz-velo { background: rgba(45, 40, 75, 0.4); animation: kz-velo-entra 160ms ease-out both; }
+.kz-velo > :where(:first-child:not(.pantalla-movil-panel)) { animation: kz-hoja-entra 200ms var(--ease-out) both; }
+.kz-velo[data-sale] { animation: kz-velo-sale 120ms ease-out forwards; pointer-events: none; }
+.kz-velo[data-sale] > * { animation: kz-hoja-sale 120ms ease-out forwards; }
+@keyframes kz-velo-entra { from { opacity: 0; } }
+@keyframes kz-hoja-entra { from { opacity: 0; transform: scale(0.97); } }
+@keyframes kz-velo-sale { to { opacity: 0; } }
+@keyframes kz-hoja-sale { to { transform: scale(0.98); } }
+@keyframes kz-hoja-baja { to { transform: translateY(100%); } }
+@media (max-width: 767px) {
+  .pantalla-movil.kz-velo { animation: none; }
+  .pantalla-movil.kz-velo[data-sale] { animation: kz-velo-sale 200ms ease-out forwards; }
+  .kz-velo[data-sale] > .pantalla-movil-panel { animation: kz-hoja-baja 200ms var(--ease-drawer) forwards; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .kz-velo > :where(:first-child:not(.pantalla-movil-panel)) { animation-name: kz-velo-entra; }
+  .kz-velo[data-sale] > * { animation: none; }
+  @media (max-width: 767px) { .kz-velo[data-sale] > .pantalla-movil-panel { animation: none; } }
+}
+
+/* Avisos (src/Avisos.jsx): cada fila crece desde 0 para que el de abajo suba sin saltar; el aviso baja 8 px. */
+.kz-aviso-fila { display: grid; grid-template-rows: 0fr; transition: grid-template-rows 200ms var(--ease-out); }
+.kz-aviso-fila[data-dentro] { grid-template-rows: 1fr; }
+.kz-aviso-fila > div { min-height: 0; overflow: hidden; padding: 4px 16px 12px; margin: 0 -16px; }
+.kz-aviso { opacity: 0; transform: translateY(-8px); transition: opacity 140ms ease-out, transform 140ms ease-out; }
+.kz-aviso-fila[data-dentro] .kz-aviso { opacity: 1; transform: none; transition: opacity 220ms var(--ease-out), transform 220ms var(--ease-out); }
+@media (prefers-reduced-motion: reduce) {
+  .kz-aviso, .kz-aviso-fila[data-dentro] .kz-aviso { transform: none; }
+  .kz-aviso-fila { transition-duration: 1ms; }
+}

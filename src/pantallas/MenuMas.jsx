@@ -32,7 +32,7 @@ export default function MenuMas({
       if (!((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k')) return;
       e.preventDefault();
       if (menuMas) { setPorTeclado(true); setMenuMas(false); return; }
-      if (document.querySelector('div.fixed.inset-0')) return; // hay otra ventana abierta
+      if (document.querySelector('div.fixed.inset-0:not([data-sale])')) return; // hay otra ventana abierta
       setBusquedaMenu(''); setIndiceMenu(0); setPorTeclado(true); setMenuMas(true);
     };
     window.addEventListener('keydown', alTeclear);

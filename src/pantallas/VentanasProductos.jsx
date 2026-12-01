@@ -47,7 +47,7 @@ export default function VentanasProductos({
     <>
       {/* Modal: Cantidad / Balanza para Peso KG */}
       {modalCantidad && productoSeleccionadoCantidad && (
-        <div className="fixed inset-0 bg-stone-900/30 backdrop-blur-sm flex items-center justify-center z-50 p-4">
+        <div className="fixed inset-0 kz-velo flex items-center justify-center z-50 p-4">
           <div className="bg-white rounded-[26px] max-w-xs w-full p-5 shadow-2xl space-y-4 text-center">
             <h3 className="text-[17px] font-bold text-[#2d284b] leading-tight tracking-tight">{productoSeleccionadoCantidad.descripcion}</h3>
 

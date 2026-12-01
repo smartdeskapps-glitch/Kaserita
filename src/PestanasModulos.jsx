@@ -13,7 +13,7 @@ export default function PestanasModulos() {
       const el = e.target;
       if (el && (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA' || el.tagName === 'SELECT')) return;
       // Hay otra ventana (flotante, menú, escáner) por encima: Esc es para ella.
-      if (document.querySelector('div.fixed.inset-0')) return;
+      if (document.querySelector('div.fixed.inset-0:not([data-sale])')) return;
       activarPestana(null);
     };
     window.addEventListener('keydown', alTeclear);

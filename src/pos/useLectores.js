@@ -89,7 +89,7 @@ export default function useLectores({
     let temporizador = null;
     const limpiar = () => { buffer = ''; if (temporizador) { clearTimeout(temporizador); temporizador = null; } };
     const esCampoEditable = (el) => !!el && (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA' || el.tagName === 'SELECT' || el.isContentEditable);
-    const hayVentanaAbierta = () => !!document.querySelector('.fixed.inset-0');
+    const hayVentanaAbierta = () => !!document.querySelector('.fixed.inset-0:not([data-sale])');
     const disparar = (codigo) => {
       if (hayVentanaAbierta()) return;
       escanearCodigoRef.current?.(codigo);

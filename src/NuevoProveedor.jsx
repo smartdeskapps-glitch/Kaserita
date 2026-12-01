@@ -13,7 +13,7 @@ export default function NuevoProveedor({
     <>
               {/* Modal: Nuevo Proveedor */}
               {modalNuevoProveedor && (
-                <div className="fixed inset-0 bg-stone-900/30 backdrop-blur-sm flex items-center justify-center z-50 p-4">
+                <div className="fixed inset-0 kz-velo flex items-center justify-center z-50 p-4">
                   <div className="bg-gradient-to-br from-[#eef1fb] via-[#f8f9fd] to-[#f4f5fa] border border-white/80 rounded-[28px] max-w-sm w-full p-5 shadow-2xl space-y-3">
                     <div className="flex justify-between items-center">
                       <h3 className="text-lg font-bold text-stone-900"><i className="fa-solid fa-truck mr-1.5"></i> Nuevo Proveedor</h3>

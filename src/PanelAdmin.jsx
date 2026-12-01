@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import { iniciales as inicialesDe } from './lib/nombres.js';
+import Avisos from './Avisos.jsx';
 import {
   asegurarXLSX, generarSKU, fechaISOLocal, fechaHoyISO, comprimirFotoProducto, CACHE_FOTOS,
   formatearBytes, CATEGORIAS_FALLBACK,
@@ -31,7 +32,7 @@ const RUBROS_NEGOCIO = [
 // comun nunca descarga este codigo.
     export default function PanelAdmin({
       adminSesion, sbClient, bodegasAdmin, setBodegasAdmin, cargandoBodegasAdmin, setCargandoBodegasAdmin,
-      formNuevaBodega, setFormNuevaBodega, guardandoNuevaBodega, setGuardandoNuevaBodega, notificar, toast, onCerrarSesion
+      formNuevaBodega, setFormNuevaBodega, guardandoNuevaBodega, setGuardandoNuevaBodega, notificar, onCerrarSesion
     }) {
       const cargarBodegas = useCallback(async () => {
         setCargandoBodegasAdmin(true);
@@ -1005,12 +1006,7 @@ const RUBROS_NEGOCIO = [
 
       return (
         <div className="h-dvh bg-stone-50 flex flex-col overflow-hidden">
-          {toast.visible && (
-            <div className={`fixed top-6 inset-x-4 md:inset-x-auto md:right-6 md:max-w-xs z-50 flex items-center gap-2.5 px-4 py-3 rounded-xl shadow-xl border-l-4 bg-white text-xs font-semibold ${toast.tipo === 'error' ? 'border-rose-500 text-rose-700' : 'border-emerald-500 text-emerald-700'}`}>
-              <i className={`fa-solid ${toast.tipo === 'error' ? 'fa-circle-exclamation' : 'fa-circle-check'} text-sm shrink-0`}></i>
-              {toast.texto}
-            </div>
-          )}
+          <Avisos />
 
           <header className="shrink-0 bg-stone-900 text-white px-5 py-4 flex items-center justify-between">
             <div className="flex items-center gap-2.5">
@@ -1301,7 +1297,7 @@ const RUBROS_NEGOCIO = [
               const actualiza = (cambios) => setModalPago({ ...f, ...cambios });
               const campo = 'w-full bg-stone-50 border border-stone-200 rounded-lg px-3 py-2 text-sm text-stone-900';
               return (
-                <div className="fixed inset-0 z-40 bg-stone-900/50 flex items-center justify-center p-4" onClick={() => !guardandoPago && setModalPago(null)}>
+                <div className="fixed inset-0 z-40 kz-velo flex items-center justify-center p-4" onClick={() => !guardandoPago && setModalPago(null)}>
                   <form onSubmit={registrarPago} className="relative bg-white rounded-2xl shadow-2xl w-full max-w-md max-h-[92dvh] overflow-y-auto p-5 space-y-3" onClick={(e) => e.stopPropagation()}>
                     <button type="button" onClick={() => setModalPago(null)} aria-label="Cerrar" className="absolute top-3 right-3 w-8 h-8 flex items-center justify-center rounded-full text-stone-400 hover:bg-stone-100">
                       <i className="fa-solid fa-xmark"></i>
@@ -1380,7 +1376,7 @@ const RUBROS_NEGOCIO = [
               const vigentes = historial.filter((pg) => !pg.anulado);
               const total = vigentes.reduce((acc, pg) => acc + Number(pg.monto || 0), 0);
               return (
-                <div className="fixed inset-0 z-40 bg-stone-900/50 flex items-center justify-center p-4" onClick={() => setModalHistorial(null)}>
+                <div className="fixed inset-0 z-40 kz-velo flex items-center justify-center p-4" onClick={() => setModalHistorial(null)}>
                   <div className="relative bg-white rounded-2xl shadow-2xl w-full max-w-2xl max-h-[92dvh] overflow-y-auto p-5" onClick={(e) => e.stopPropagation()}>
                     <button type="button" onClick={() => setModalHistorial(null)} aria-label="Cerrar" className="absolute top-3 right-3 w-8 h-8 flex items-center justify-center rounded-full text-stone-400 hover:bg-stone-100">
                       <i className="fa-solid fa-xmark"></i>
@@ -1447,7 +1443,7 @@ const RUBROS_NEGOCIO = [
             {modalBajas && (() => {
               const total = bajasAdmin.reduce((acc, r) => acc + Number(r.total_pagado || 0), 0);
               return (
-                <div className="fixed inset-0 z-40 bg-stone-900/50 flex items-center justify-center p-4" onClick={() => setModalBajas(false)}>
+                <div className="fixed inset-0 z-40 kz-velo flex items-center justify-center p-4" onClick={() => setModalBajas(false)}>
                   <div className="relative bg-white rounded-2xl shadow-2xl w-full max-w-2xl max-h-[92dvh] overflow-y-auto p-5" onClick={(e) => e.stopPropagation()}>
                     <button type="button" onClick={() => setModalBajas(false)} aria-label="Cerrar" className="absolute top-3 right-3 w-8 h-8 flex items-center justify-center rounded-full text-stone-400 hover:bg-stone-100">
                       <i className="fa-solid fa-xmark"></i>
@@ -1496,7 +1492,7 @@ const RUBROS_NEGOCIO = [
             })()}
 
             {modalCambioPlan && (
-              <div className="fixed inset-0 z-40 bg-stone-900/50 flex items-center justify-center p-4" onClick={() => !guardandoCambioPlan && setModalCambioPlan(null)}>
+              <div className="fixed inset-0 z-40 kz-velo flex items-center justify-center p-4" onClick={() => !guardandoCambioPlan && setModalCambioPlan(null)}>
                 <form onSubmit={cambiarPlanBodega} className="relative bg-white rounded-2xl shadow-2xl w-full max-w-md max-h-[92dvh] overflow-y-auto p-5 space-y-3" onClick={(e) => e.stopPropagation()}>
                   <button
                     type="button"
@@ -1555,7 +1551,7 @@ const RUBROS_NEGOCIO = [
             )}
 
             {modalNueva && (
-              <div className="fixed inset-0 z-40 bg-stone-900/50 flex items-center justify-center p-4" onClick={() => !guardandoNuevaBodega && setModalNueva(false)}>
+              <div className="fixed inset-0 z-40 kz-velo flex items-center justify-center p-4" onClick={() => !guardandoNuevaBodega && setModalNueva(false)}>
                 <div className="relative bg-white rounded-2xl shadow-2xl w-full max-w-xl max-h-[92dvh] overflow-y-auto p-5" onClick={(e) => e.stopPropagation()}>
                   <button
                     type="button"
@@ -2011,7 +2007,7 @@ const RUBROS_NEGOCIO = [
           </div>
 
           {modalEditarBodega && (
-            <div className="fixed inset-0 bg-stone-900/30 backdrop-blur-sm flex items-center justify-center z-50 p-4">
+            <div className="fixed inset-0 kz-velo flex items-center justify-center z-50 p-4">
               <form onSubmit={guardarTelefonoBodega} className="bg-gradient-to-br from-[#eef1fb] via-[#f8f9fd] to-[#f4f5fa] border border-white/80 rounded-[28px] max-w-sm w-full p-5 shadow-2xl space-y-4">
                 <h3 className="text-sm font-bold text-stone-900">Editar teléfono -- {modalEditarBodega.nombre}</h3>
                 <div>
@@ -2042,7 +2038,7 @@ const RUBROS_NEGOCIO = [
             const lista = productosFotosBodega.filter((p) => !q || `${p.descripcion || ''} ${p.cod_ean || ''} ${p.categoria || ''}`.toLowerCase().includes(q));
             const sinFoto = productosFotosBodega.filter((p) => !p.foto_url).length;
             return (
-              <div className="fixed inset-0 bg-stone-900/30 backdrop-blur-sm flex items-center justify-center z-50 p-4" onClick={() => setModalFotosBodega(null)}>
+              <div className="fixed inset-0 kz-velo flex items-center justify-center z-50 p-4" onClick={() => setModalFotosBodega(null)}>
                 <div className="bg-white rounded-[26px] max-w-xl w-full max-h-[92dvh] shadow-2xl flex flex-col overflow-hidden" onClick={(e) => e.stopPropagation()}>
                   <header className="shrink-0 px-5 pt-4 pb-3 border-b border-[#eef1fd]">
                     <div className="flex items-start gap-3">
@@ -2096,7 +2092,7 @@ const RUBROS_NEGOCIO = [
           })()}
 
           {modalEliminarBodega && (
-            <div className="fixed inset-0 bg-stone-900/30 backdrop-blur-sm flex items-center justify-center z-50 p-4">
+            <div className="fixed inset-0 kz-velo flex items-center justify-center z-50 p-4">
               <div className="bg-gradient-to-br from-[#eef1fb] via-[#f8f9fd] to-[#f4f5fa] border border-white/80 rounded-[28px] max-w-sm w-full p-5 shadow-2xl space-y-4">
                 <div className="flex items-center gap-2 text-rose-600">
                   <i className="fa-solid fa-triangle-exclamation text-lg"></i>

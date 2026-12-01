@@ -45,6 +45,8 @@ import DialogosGenericos from './pantallas/DialogosGenericos.jsx';
 import PantallaCuentaVencida from './pantallas/PantallaCuentaVencida.jsx';
 import PantallaLogin from './pantallas/PantallaLogin.jsx';
 import PantallaAdmin from './pantallas/PantallaAdmin.jsx';
+import { avisar } from './lib/avisos.js';
+import { activarSalidaVentanas } from './lib/salidaVentanas.js';
 
 // /admin (admin.html) es esta misma app, pero solo para cuentas de super_admins.
 const ES_RUTA_ADMIN = typeof window !== 'undefined' && esRutaAdmin(window.location.pathname);
@@ -843,7 +845,6 @@ const ES_RUTA_ADMIN = typeof window !== 'undefined' && esRutaAdmin(window.locati
       const [reciboReimpresion, setReciboReimpresion] = useState(null);
 
       // --- Diagnóstico y Notificaciones ---
-      const [toast, setToast] = useState({ visible: false, texto: '', tipo: 'info' });
       const [menuMas, setMenuMas] = useState(false);
       // Buscador y opción resaltada del menú "Más módulos" (estilo paleta de comandos).
       const [busquedaMenu, setBusquedaMenu] = useState('');
@@ -881,7 +882,7 @@ const ES_RUTA_ADMIN = typeof window !== 'undefined' && esRutaAdmin(window.locati
       useEffect(() => {
         const alPresionar = (e) => {
           if (e.key !== 'Escape' || e.defaultPrevented) return;
-          const capas = [...document.querySelectorAll('div.fixed.inset-0')]
+          const capas = [...document.querySelectorAll('div.fixed.inset-0:not([data-sale])')]
             .filter((el) => el.offsetParent !== null || getComputedStyle(el).position === 'fixed');
           if (capas.length === 0) return;
           const zDe = (el) => parseInt(getComputedStyle(el).zIndex, 10) || 0;
@@ -941,10 +942,8 @@ const ES_RUTA_ADMIN = typeof window !== 'undefined' && esRutaAdmin(window.locati
         if (!modalEscaner) setProductoEscaneadoId(null);
       }, [modalEscaner]);
 
-      const notificar = useCallback((texto, tipo = 'info') => {
-        setToast({ visible: true, texto, tipo });
-        setTimeout(() => setToast({ visible: false, texto: '', tipo: 'info' }), 2200);
-      }, []);
+      // Los avisos viven en src/lib/avisos.js (pila, tiempo propio por aviso); se pintan en src/Avisos.jsx.
+      const notificar = useCallback((texto, tipo = 'info') => avisar(texto, tipo), []);
 
       // Aviso de versión nueva: el POS se queda abierto horas (o días) sin
       // recargar. Se compara el archivo pos-xxxx.js de esta pestaña con el que
@@ -1587,13 +1586,13 @@ const ES_RUTA_ADMIN = typeof window !== 'undefined' && esRutaAdmin(window.locati
         return <PantallaAdmin {...{
           adminSesion, bodegasAdmin, cargandoBodegasAdmin, formNuevaBodega, guardandoNuevaBodega,
           notificar, sbClient, setAdminSesion, setBodegasAdmin, setCargandoBodegasAdmin,
-          setFormNuevaBodega, setGuardandoNuevaBodega, toast
+          setFormNuevaBodega, setGuardandoNuevaBodega
         }} />;
       }
 
       if (!sesion) {
         return <PantallaLogin {...{
-          authTab, kgSyncDelayRef, revelarLogin, sbClient, toast,
+          authTab, kgSyncDelayRef, revelarLogin, sbClient,
           rutaAdmin: ES_RUTA_ADMIN, sinAccesoAdmin
         }} />;
       }
@@ -1607,7 +1606,7 @@ const ES_RUTA_ADMIN = typeof window !== 'undefined' && esRutaAdmin(window.locati
       // =========================================================================
       if (cuentaVencida) {
         return <PantallaCuentaVencida {...{
-          bodegaNombre, cerrarSesion, sesion, toast
+          bodegaNombre, cerrarSesion, sesion
         }} />;
       }
 
@@ -1622,7 +1621,7 @@ const ES_RUTA_ADMIN = typeof window !== 'undefined' && esRutaAdmin(window.locati
 
           <AvisosSuperiores {...{
             abrirCierreCaja, avisoVersionOculto, enLinea, modalCierreCaja, setAvisoVersionOculto,
-            sincronizandoVentas, sincronizarVentasPendientes, toast, turnoActivo, ventasPendientesSync,
+            sincronizandoVentas, sincronizarVentasPendientes, turnoActivo, ventasPendientesSync,
             versionNueva
           }} />
 
@@ -1845,5 +1844,6 @@ const ES_RUTA_ADMIN = typeof window !== 'undefined' && esRutaAdmin(window.locati
       }
     }
 
+    activarSalidaVentanas();
     ReactDOM.createRoot(document.getElementById('root')).render(<LimiteDeError><PosApp /></LimiteDeError>);
   

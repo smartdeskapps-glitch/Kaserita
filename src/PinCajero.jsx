@@ -15,7 +15,7 @@ export default function PinCajero({
     <>
               {/* Modal: cambiar el PIN de seguridad de un Administrador */}
               {modalPinCajero && (
-                <div className="fixed inset-0 bg-stone-900/30 backdrop-blur-sm flex items-center justify-center z-[60] p-4">
+                <div className="fixed inset-0 kz-velo flex items-center justify-center z-[60] p-4">
                   <div className="bg-gradient-to-br from-[#eef1fb] via-[#f8f9fd] to-[#f4f5fa] border border-white/80 rounded-[28px] max-w-xs w-full p-5 shadow-2xl space-y-3">
                     <h3 className="text-sm font-bold text-stone-900 flex items-center gap-2">
                       <i className="fa-solid fa-key text-orange-600"></i> PIN de {modalPinCajero.nombre}

@@ -6,7 +6,7 @@ import { PanelAdmin } from '../pos/perezosos.js';
 export default function PantallaAdmin({
   adminSesion, bodegasAdmin, cargandoBodegasAdmin, formNuevaBodega, guardandoNuevaBodega,
   notificar, sbClient, setAdminSesion, setBodegasAdmin, setCargandoBodegasAdmin,
-  setFormNuevaBodega, setGuardandoNuevaBodega, toast
+  setFormNuevaBodega, setGuardandoNuevaBodega
 }) {
   return <Suspense fallback={
     <div className="min-h-dvh flex items-center justify-center bg-stone-50 text-stone-400 text-sm">
@@ -25,7 +25,6 @@ export default function PantallaAdmin({
     guardandoNuevaBodega={guardandoNuevaBodega}
     setGuardandoNuevaBodega={setGuardandoNuevaBodega}
     notificar={notificar}
-    toast={toast}
     onCerrarSesion={async () => {
       try { await sbClient.auth.signOut({ scope: 'local' }); } catch (err) { console.warn(err); }
       setAdminSesion(null);
