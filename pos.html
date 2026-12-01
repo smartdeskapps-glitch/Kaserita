@@ -137,11 +137,11 @@
       @page { size: 80mm auto; margin: 2mm; }
     }
 
-    /* Splash screen: puro HTML/CSS, visible desde el primer instante (antes
-       de que React y Supabase terminen de descargarse), para que nunca se vea
-       una pantalla en blanco mientras carga. Simple a propósito: degradado
-       violeta de la marca con un leve resplandor detrás del logo (blanco con
-       acento amarillo) y tres puntos que pulsan. Sin manchas animadas ni frases. */
+    /* Splash screen: puro HTML/CSS, visible desde el primer instante (antes de que React y
+       Supabase terminen de descargarse). Idea: el lector de códigos de la caja "lee" el logo.
+       Un visor se cierra sobre él, un láser amarillo lo recorre y lo enciende, y al terminar
+       hace "bip" (las esquinas destellan). Cuesta poco: solo anima transform, opacity y
+       clip-path, sin filtros; las barras son un solo degradado, no 40 elementos. */
     #splash-kaserita {
       position: fixed;
       inset: 0;
@@ -154,92 +154,133 @@
       color: #fff;
       font-family: 'Inter', system-ui, sans-serif;
       background:
-        radial-gradient(70% 45% at 50% 42%, rgba(160, 110, 255, 0.5) 0%, rgba(160, 110, 255, 0) 70%),
+        radial-gradient(90% 60% at 50% -10%, rgba(255, 255, 255, 0.12), rgba(255, 255, 255, 0) 60%),
         linear-gradient(165deg, #5b4bd6 0%, #3b3466 100%);
       contain: strict;
       transition: opacity 0.3s ease, transform 0.3s ease, visibility 0.3s ease;
     }
-    #splash-kaserita.splash-oculto {
-      opacity: 0;
-      transform: scale(1.04);
-      visibility: hidden;
-      pointer-events: none;
-    }
+    #splash-kaserita.splash-oculto { opacity: 0; transform: scale(1.04); visibility: hidden; pointer-events: none; }
     #splash-kaserita .splash-cont {
-      position: relative;
-      z-index: 2;
       display: flex;
       flex-direction: column;
       align-items: center;
-      text-align: center;
+      gap: clamp(14px, 3.6vh, 26px);
       padding: 0 6vw;
+      transform: translateY(-3vh);
     }
-    #splash-kaserita .splash-logo-img {
-      display: block;
-      width: min(62vw, 420px);
-      height: auto;
-      animation: splash-ent 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+    #splash-kaserita .splash-zona { --w: min(54vw, 340px); --p: clamp(10px, 3vw, 18px); position: relative; width: var(--w); animation: splash-ent 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+    #splash-kaserita .splash-logo-img { display: block; width: 100%; height: auto; }
+    #splash-kaserita .splash-logo-base { opacity: 0.2; }
+    #splash-kaserita .splash-logo-luz { position: absolute; inset: 0; clip-path: inset(0 100% 0 0); animation: splash-revela 2.6s cubic-bezier(0.5, 0, 0.25, 1) infinite; }
+    #splash-kaserita .splash-brillo {
+      position: absolute; inset: -20% -10%; opacity: 0; pointer-events: none;
+      background: radial-gradient(closest-side, rgba(255, 200, 26, 0.45), rgba(255, 200, 26, 0));
+      animation: splash-brillo 2.6s linear infinite;
     }
-    @keyframes splash-ent { from { opacity: 0; transform: translateY(14px) scale(0.96); } }
-    /* Tres puntos que pulsan: solo opacity y transform (los anima la tarjeta
-       gráfica, siguen fluidos aunque el hilo principal esté ocupado). */
-    #splash-kaserita .splash-puntos {
-      position: absolute;
-      z-index: 2;
-      left: 0;
-      right: 0;
-      bottom: clamp(2.5rem, 9vh, 4.5rem);
-      display: flex;
-      justify-content: center;
-      gap: 8px;
-      animation: splash-ent 0.6s 0.15s both;
+    #splash-kaserita .splash-laser {
+      position: absolute; top: -9%; bottom: -9%; left: 0; width: 2px; border-radius: 2px;
+      background: #ffc81a; opacity: 0; will-change: transform;
+      box-shadow: 0 0 10px 2px rgba(255, 200, 26, 0.75), 0 0 38px 10px rgba(255, 200, 26, 0.28);
+      animation: splash-barre 2.6s cubic-bezier(0.5, 0, 0.25, 1) infinite;
     }
-    #splash-kaserita .splash-puntos i {
-      width: 7px;
-      height: 7px;
-      border-radius: 50%;
-      background: #fff;
-      opacity: 0.35;
-      will-change: transform, opacity;
-      animation: splash-punto 1.2s ease-in-out infinite;
+    #splash-kaserita .splash-laser::before {
+      content: ""; position: absolute; top: 0; bottom: 0; right: 2px; width: clamp(50px, 16vw, 110px);
+      background: linear-gradient(90deg, rgba(255, 200, 26, 0), rgba(255, 200, 26, 0.2));
     }
-    #splash-kaserita .splash-puntos i:nth-child(2) { animation-delay: 0.15s; }
-    #splash-kaserita .splash-puntos i:nth-child(3) { animation-delay: 0.3s; }
-    @keyframes splash-punto { 40% { opacity: 1; transform: translateY(-3px); } }
+    @keyframes splash-revela {
+      0% { clip-path: inset(0 100% 0 0); opacity: 1; }
+      52%, 90% { clip-path: inset(0 0 0 0); opacity: 1; }
+      100% { clip-path: inset(0 0 0 0); opacity: 0; }
+    }
+    @keyframes splash-barre {
+      0% { transform: translateX(0); opacity: 0; }
+      6% { opacity: 1; }
+      52% { transform: translateX(var(--w)); opacity: 1; }
+      58%, 100% { transform: translateX(var(--w)); opacity: 0; }
+    }
+    @keyframes splash-brillo { 0%, 50%, 76%, 100% { opacity: 0; } 58% { opacity: 1; } }
+    /* Visor: cuatro esquinas; destellan en amarillo cuando el láser termina ("bip"). */
+    #splash-kaserita .splash-rt {
+      position: absolute; width: clamp(12px, 3.4vw, 20px); height: clamp(12px, 3.4vw, 20px);
+      border: 0 solid rgba(255, 255, 255, 0.55); animation: splash-visor 2.6s cubic-bezier(0.23, 1, 0.32, 1) infinite;
+    }
+    #splash-kaserita .splash-rt.a { top: calc(-1 * var(--p)); left: calc(-1 * var(--p)); border-top-width: 2px; border-left-width: 2px; border-top-left-radius: 5px; }
+    #splash-kaserita .splash-rt.b { top: calc(-1 * var(--p)); right: calc(-1 * var(--p)); border-top-width: 2px; border-right-width: 2px; border-top-right-radius: 5px; }
+    #splash-kaserita .splash-rt.c { bottom: calc(-1 * var(--p)); left: calc(-1 * var(--p)); border-bottom-width: 2px; border-left-width: 2px; border-bottom-left-radius: 5px; }
+    #splash-kaserita .splash-rt.d { bottom: calc(-1 * var(--p)); right: calc(-1 * var(--p)); border-bottom-width: 2px; border-right-width: 2px; border-bottom-right-radius: 5px; }
+    @keyframes splash-visor {
+      0% { transform: scale(1.18); opacity: 0; border-color: rgba(255, 255, 255, 0.55); }
+      14%, 50% { transform: scale(1); opacity: 1; border-color: rgba(255, 255, 255, 0.55); }
+      56% { transform: scale(0.9); border-color: #ffc81a; }
+      70% { transform: scale(1); border-color: #ffc81a; }
+      86% { transform: scale(1); opacity: 1; border-color: rgba(255, 255, 255, 0.55); }
+      100% { transform: scale(1.18); opacity: 0; }
+    }
+    /* Código de barras: un solo elemento. Las barras son una máscara; la capa clara las
+       enciende con el mismo barrido que el logo. */
+    #splash-kaserita .splash-codigo {
+      position: relative; width: min(40vw, 220px); height: clamp(22px, 5vh, 38px);
+      background: rgba(255, 255, 255, 0.22);
+      -webkit-mask: linear-gradient(90deg,#000 0.0% 1.3%,transparent 1.3% 2.0%,#000 2.0% 4.0%,transparent 4.0% 4.6%,#000 4.6% 6.0%,transparent 6.0% 6.6%,#000 6.6% 9.3%,transparent 9.3% 9.9%,#000 9.9% 11.3%,transparent 11.3% 11.9%,#000 11.9% 13.2%,transparent 13.2% 13.9%,#000 13.9% 15.9%,transparent 15.9% 16.6%,#000 16.6% 19.9%,transparent 19.9% 20.5%,#000 20.5% 21.9%,transparent 21.9% 22.5%,#000 22.5% 24.5%,transparent 24.5% 25.2%,#000 25.2% 26.5%,transparent 26.5% 27.2%,#000 27.2% 28.5%,transparent 28.5% 29.1%,#000 29.1% 31.8%,transparent 31.8% 32.5%,#000 32.5% 34.4%,transparent 34.4% 35.1%,#000 35.1% 36.4%,transparent 36.4% 37.1%,#000 37.1% 40.4%,transparent 40.4% 41.1%,#000 41.1% 42.4%,transparent 42.4% 43.0%,#000 43.0% 45.0%,transparent 45.0% 45.7%,#000 45.7% 47.0%,transparent 47.0% 47.7%,#000 47.7% 50.3%,transparent 50.3% 51.0%,#000 51.0% 52.3%,transparent 52.3% 53.0%,#000 53.0% 55.0%,transparent 55.0% 55.6%,#000 55.6% 57.6%,transparent 57.6% 58.3%,#000 58.3% 59.6%,transparent 59.6% 60.3%,#000 60.3% 63.6%,transparent 63.6% 64.2%,#000 64.2% 65.6%,transparent 65.6% 66.2%,#000 66.2% 67.5%,transparent 67.5% 68.2%,#000 68.2% 70.9%,transparent 70.9% 71.5%,#000 71.5% 72.8%,transparent 72.8% 73.5%,#000 73.5% 75.5%,transparent 75.5% 76.2%,#000 76.2% 77.5%,transparent 77.5% 78.1%,#000 78.1% 79.5%,transparent 79.5% 80.1%,#000 80.1% 83.4%,transparent 83.4% 84.1%,#000 84.1% 86.1%,transparent 86.1% 86.8%,#000 86.8% 88.1%,transparent 88.1% 88.7%,#000 88.7% 91.4%,transparent 91.4% 92.1%,#000 92.1% 93.4%,transparent 93.4% 94.0%,#000 94.0% 95.4%,transparent 95.4% 96.0%,#000 96.0% 98.0%,transparent 98.0% 98.7%,#000 98.7% 100.0%); mask: linear-gradient(90deg,#000 0.0% 1.3%,transparent 1.3% 2.0%,#000 2.0% 4.0%,transparent 4.0% 4.6%,#000 4.6% 6.0%,transparent 6.0% 6.6%,#000 6.6% 9.3%,transparent 9.3% 9.9%,#000 9.9% 11.3%,transparent 11.3% 11.9%,#000 11.9% 13.2%,transparent 13.2% 13.9%,#000 13.9% 15.9%,transparent 15.9% 16.6%,#000 16.6% 19.9%,transparent 19.9% 20.5%,#000 20.5% 21.9%,transparent 21.9% 22.5%,#000 22.5% 24.5%,transparent 24.5% 25.2%,#000 25.2% 26.5%,transparent 26.5% 27.2%,#000 27.2% 28.5%,transparent 28.5% 29.1%,#000 29.1% 31.8%,transparent 31.8% 32.5%,#000 32.5% 34.4%,transparent 34.4% 35.1%,#000 35.1% 36.4%,transparent 36.4% 37.1%,#000 37.1% 40.4%,transparent 40.4% 41.1%,#000 41.1% 42.4%,transparent 42.4% 43.0%,#000 43.0% 45.0%,transparent 45.0% 45.7%,#000 45.7% 47.0%,transparent 47.0% 47.7%,#000 47.7% 50.3%,transparent 50.3% 51.0%,#000 51.0% 52.3%,transparent 52.3% 53.0%,#000 53.0% 55.0%,transparent 55.0% 55.6%,#000 55.6% 57.6%,transparent 57.6% 58.3%,#000 58.3% 59.6%,transparent 59.6% 60.3%,#000 60.3% 63.6%,transparent 63.6% 64.2%,#000 64.2% 65.6%,transparent 65.6% 66.2%,#000 66.2% 67.5%,transparent 67.5% 68.2%,#000 68.2% 70.9%,transparent 70.9% 71.5%,#000 71.5% 72.8%,transparent 72.8% 73.5%,#000 73.5% 75.5%,transparent 75.5% 76.2%,#000 76.2% 77.5%,transparent 77.5% 78.1%,#000 78.1% 79.5%,transparent 79.5% 80.1%,#000 80.1% 83.4%,transparent 83.4% 84.1%,#000 84.1% 86.1%,transparent 86.1% 86.8%,#000 86.8% 88.1%,transparent 88.1% 88.7%,#000 88.7% 91.4%,transparent 91.4% 92.1%,#000 92.1% 93.4%,transparent 93.4% 94.0%,#000 94.0% 95.4%,transparent 95.4% 96.0%,#000 96.0% 98.0%,transparent 98.0% 98.7%,#000 98.7% 100.0%);
+      animation: splash-sube 0.8s 0.25s cubic-bezier(0.23, 1, 0.32, 1) both;
+    }
+    #splash-kaserita .splash-codigo::after {
+      content: ""; position: absolute; inset: 0; background: #fff; clip-path: inset(0 100% 0 0);
+      animation: splash-lee 2.6s cubic-bezier(0.5, 0, 0.25, 1) infinite;
+    }
+    @keyframes splash-lee { 0% { clip-path: inset(0 100% 0 0); opacity: 1; } 52%, 72% { clip-path: inset(0 0 0 0); opacity: 1; } 100% { clip-path: inset(0 0 0 0); opacity: 0; } }
+    @keyframes splash-sube { from { clip-path: inset(100% 0 0 0); } to { clip-path: inset(0 0 0 0); } }
+    @keyframes splash-ent { from { opacity: 0; transform: translateY(10px); } }
+    #splash-kaserita .splash-bodega {
+      margin: -6px 0 0; max-width: 80vw; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+      font-size: clamp(10.5px, 1.6vh, 13px); font-weight: 600; letter-spacing: 0.32em; text-transform: uppercase;
+      color: rgba(255, 255, 255, 0.8); animation: splash-ent 0.6s 0.4s cubic-bezier(0.23, 1, 0.32, 1) both;
+    }
+    #splash-kaserita .splash-pie {
+      position: absolute; left: 0; right: 0; bottom: clamp(1rem, 6vh, 2rem); margin: 0; display: grid; place-items: center;
+      font-size: clamp(10.5px, 1.5vh, 12.5px); font-weight: 500; color: rgba(255, 255, 255, 0.55);
+    }
+    #splash-kaserita .splash-pie > span { grid-area: 1 / 1; transition: opacity 0.24s, transform 0.24s; }
+    #splash-kaserita .splash-pie b { font-weight: 600; opacity: 0.25; animation: splash-pts 1.4s infinite; }
+    #splash-kaserita .splash-pie b:nth-child(2) { animation-delay: 0.2s; }
+    #splash-kaserita .splash-pie b:nth-child(3) { animation-delay: 0.4s; }
+    @keyframes splash-pts { 0%, 60%, 100% { opacity: 0.25; } 25% { opacity: 1; } }
+    #splash-kaserita .splash-pie .splash-l { opacity: 0; transform: translateY(5px); color: #fde68a; }
+    #splash-kaserita.splash-lento .splash-pie .splash-n { opacity: 0; transform: translateY(-5px); }
+    #splash-kaserita.splash-lento .splash-pie .splash-l { opacity: 1; transform: none; }
     /* Con la pestaña oculta no hace falta animar nada. */
-    #splash-kaserita.splash-pausado .splash-puntos i { animation-play-state: paused; }
-    /* Si el sistema pide menos movimiento, todo se queda quieto. */
+    #splash-kaserita.splash-pausado *, #splash-kaserita.splash-pausado *::after { animation-play-state: paused; }
+    /* Si el sistema pide menos movimiento, todo se queda quieto: logo completo y barras encendidas. */
     @media (prefers-reduced-motion: reduce) {
-      #splash-kaserita .splash-logo-img, #splash-kaserita .splash-puntos, #splash-kaserita .splash-puntos i { animation: none; }
-      #splash-kaserita .splash-puntos i { opacity: 0.7; }
+      #splash-kaserita *, #splash-kaserita *::after { animation: none !important; }
+      #splash-kaserita .splash-logo-luz { clip-path: none; }
+      #splash-kaserita .splash-laser, #splash-kaserita .splash-brillo { display: none; }
+      #splash-kaserita .splash-codigo::after { clip-path: none; opacity: 0.7; }
     }
 
-    /* Panel de marca del login: el mismo degradado violeta del splash, para que
-       al retirarse el splash la pantalla de ingreso siga sin saltos de color.
-       Quieto a propósito (sin manchas animadas). */
-    .login-brand-mesh {
-      background:
-        radial-gradient(70% 45% at 50% 42%, rgba(160, 110, 255, 0.5) 0%, rgba(160, 110, 255, 0) 70%),
-        linear-gradient(165deg, #5b4bd6 0%, #3b3466 100%);
-    }
-    /* Eslogan bajo el logo (carga e inicio de sesion). Una sola regla para los dos, así miden exactamente lo mismo. */
-    .lema-kaserita { margin: -0.75rem 0 0; text-align: center; font-size: 0.9375rem; font-weight: 700; letter-spacing: -0.005em; color: #2d284b; }
-    .lema-kaserita b { font-weight: 800; color: #2d284b; background: #FFC81A; border-radius: 6px; padding: 1px 7px; }
     /* Sobre el panel violeta del login el lema va en blanco (el "bajo" sigue en amarillo). */
     .login-brand-mesh .lema-kaserita { margin: 0; color: rgba(255, 255, 255, 0.92); text-shadow: 0 1px 12px rgba(40, 0, 110, 0.35); }
     @media (min-width: 768px) { .lema-kaserita { font-size: 1.0625rem; } }
   </style>
 </head>
 <body class="bg-stone-50 text-stone-900 h-screen overflow-hidden font-sans">
-  <div id="splash-kaserita">
+  <div id="splash-kaserita" role="status" aria-label="Abriendo Kaserita">
     <div class="splash-cont">
-      <img class="splash-logo-img" src="/logo-horizontal-sobre-morado.svg" width="2068" height="642" alt="Kaserita - Punto de Venta">
+      <div class="splash-zona">
+        <i class="splash-rt a"></i><i class="splash-rt b"></i><i class="splash-rt c"></i><i class="splash-rt d"></i>
+        <i class="splash-brillo"></i>
+        <img class="splash-logo-img splash-logo-base" src="/logo-horizontal-sobre-morado.svg" width="2068" height="642" alt="">
+        <img class="splash-logo-img splash-logo-luz" src="/logo-horizontal-sobre-morado.svg" width="2068" height="642" alt="Kaserita - Punto de Venta">
+        <i class="splash-laser"></i>
+      </div>
+      <div class="splash-codigo" aria-hidden="true"></div>
+      <p class="splash-bodega" id="splash-bodega" hidden></p>
     </div>
-    <div class="splash-puntos" aria-hidden="true"><i></i><i></i><i></i></div>
+    <p class="splash-pie" aria-hidden="true"><span class="splash-n">Abriendo tu caja<b>.</b><b>.</b><b>.</b></span><span class="splash-l">Conexión lenta, seguimos intentando</span></p>
   </div>
   <div id="root"></div>
 
-  <script src="/splash-pos.js?v=3"></script>
+  <script src="/splash-pos.js?v=4"></script>
   <script src="/estilos-diferidos.js"></script>
 
   <script src="/sw-registro.js"></script>

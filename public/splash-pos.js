@@ -4,13 +4,26 @@
 // no den un salto de posición justo cuando el splash desaparece.
 window.__kgSplashT0 = performance.now();
 
-// Pestaña en segundo plano: se pausan los puntos del splash.
 (function () {
   var el = document.getElementById('splash-kaserita');
   if (!el) return;
+  // Pestaña en segundo plano: se pausan las animaciones del splash.
   document.addEventListener('visibilitychange', function () {
     el.classList.toggle('splash-pausado', document.hidden);
   });
+  // Nombre de la bodega de la última sesión (copia local que guarda la app). Sin copia
+  // (primera visita o sesión cerrada) la línea simplemente no aparece.
+  try {
+    var copia = JSON.parse(localStorage.getItem('kz_sesion_ultima') || 'null');
+    var nombre = copia && copia.bodega && copia.bodega.nombre;
+    var linea = document.getElementById('splash-bodega');
+    if (linea && typeof nombre === 'string' && nombre.trim()) {
+      linea.textContent = nombre.trim().slice(0, 40);
+      linea.hidden = false;
+    }
+  } catch (e) { /* sin almacenamiento o dato dañado: se sigue sin nombre */ }
+  // Si tarda más de 4 s el pie cambia de frase (una sola línea, sin avisos aparte).
+  setTimeout(function () { el.classList.add('splash-lento'); }, 4000);
 })();
 
 // La app (src/main.jsx) llama a esta función cuando ya sabe qué pantalla
