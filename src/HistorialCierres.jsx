@@ -1,5 +1,6 @@
-import React from 'react';
+import React, { startTransition } from 'react';
 import VentanaModulo from './VentanaModulo.jsx';
+import { iniciales } from './lib/nombres.js';
 
 // Modal separado de main.jsx: se carga al abrirlo (React.lazy). El estado y las acciones
 // siguen en PosApp: aquí solo se dibuja lo que recibe por props.
@@ -57,12 +58,11 @@ export default function HistorialCierres({
                 };
                 const ATAJOS = [['hoy', 'Hoy'], ['7dias', '7 días'], ['30dias', '30 días'], ['fechas', 'Fechas']];
                 const rangoTexto = `${new Date(`${fechaInicioCierres}T00:00:00`).toLocaleDateString('es-PE', { day: 'numeric', month: 'short' }).replace(/\./g, '')} – ${new Date(`${fechaFinCierres}T00:00:00`).toLocaleDateString('es-PE', { day: 'numeric', month: 'short', year: 'numeric' }).replace(/\./g, '')}`;
-                const tarjeta = `relative overflow-hidden bg-white border ${borde} rounded-[18px] px-5 py-[18px] shadow-[0_1px_2px_rgba(20,10,50,0.04),0_16px_36px_-26px_rgba(20,10,50,0.3)]`;
                 const celdaDif = (t) => {
                   const d = difDe(t);
-                  if (d === 0) return <span className="inline-flex items-center text-[13px] font-semibold rounded-full px-3 py-[3px] text-[#0f7b4a] bg-[#eef8f2]">Cuadra</span>;
+                  if (d === 0) return <span className="inline-flex items-center text-[12.5px] font-semibold rounded-full px-3 py-[3px] text-[#0f7b4a] bg-[#eef8f2]">Cuadra</span>;
                   const leve = Math.abs(d) < 1;
-                  return <span className={`inline-flex items-center text-[13px] font-semibold rounded-full px-3 py-[3px] tabular-nums ${leve ? 'text-[#a15c07] bg-[#fdf5e8]' : 'text-[#c0262d] bg-[#fdf1f1]'}`}>{d > 0 ? '+' : '-'} {dinero(d)}</span>;
+                  return <span className={`inline-flex items-center text-[12.5px] font-semibold rounded-full px-3 py-[3px] tabular-nums ${leve ? 'text-[#a15c07] bg-[#fdf5e8]' : 'text-[#c0262d] bg-[#fdf1f1]'}`}>{d > 0 ? 'Sobran' : 'Faltan'} {dinero(d)}</span>;
                 };
                 const detalleCierre = (t) => {
                   const d = difDe(t);
@@ -113,13 +113,13 @@ export default function HistorialCierres({
                   <VentanaModulo
                     icono="fa-cash-register"
                     titulo="Cierres de caja"
-                    subtitulo="Turnos cerrados y si cuadró la caja"
+                    subtitulo={total > 0 ? `${total} turno${total === 1 ? '' : 's'} cerrado${total === 1 ? '' : 's'} · ${cuadran} cuadraron` : 'Turnos cerrados y si cuadró la caja'}
                     izquierda={elegido && (
                       <button type="button" aria-label="Volver a la lista" onClick={() => setCierreDetalle(null)} className="lg:hidden w-[38px] h-[38px] rounded-full bg-[#f3f5ff] text-[#6b6890] grid place-items-center shrink-0"><i className="fa-solid fa-chevron-left text-xs"></i></button>
                     )}
                     acciones={(
                       <div className={`${elegido ? 'hidden lg:inline-flex' : 'inline-flex'} bg-[#f3f5ff] rounded-full p-[3px] shrink-0`}>
-                        <button type="button" onClick={() => { setModalHistorialCierres(false); abrirHistorialDelDia(); }} className="h-8 px-3.5 sm:px-4 rounded-full text-[12.5px] font-semibold text-[#8f8cb0] hover:text-[#2d284b] transition">Ventas</button>
+                        <button type="button" onPointerEnter={() => import('./HistorialVentas.jsx')} onFocus={() => import('./HistorialVentas.jsx')} onClick={() => startTransition(() => { setModalHistorialCierres(false); abrirHistorialDelDia(); })} className="h-8 px-3.5 sm:px-4 rounded-full text-[12.5px] font-semibold text-[#78749c] hover:text-[#2d284b] transition">Ventas</button>
                         <button type="button" className="h-8 px-3.5 sm:px-4 rounded-full text-[12.5px] font-bold text-[#2d284b] bg-white shadow-[0_1px_3px_rgba(20,10,50,0.14)] whitespace-nowrap">Cierres<span className="hidden sm:inline"> de caja</span></button>
                       </div>
                     )}
@@ -133,39 +133,32 @@ export default function HistorialCierres({
                       )}
 
                       <div className={`${elegido ? 'hidden lg:flex' : 'flex'} flex-1 min-h-0 flex-col`}>
-                        <div className="px-4 sm:px-7 pt-4 lg:pt-5 shrink-0 grid grid-cols-2 lg:grid-cols-[1.25fr_1fr_1fr] gap-3 lg:gap-3.5">
-                          <div className={`${tarjeta} col-span-2 lg:col-span-1`}>
-                            <span className="absolute -right-14 -top-[70px] w-[200px] h-[200px] rounded-full pointer-events-none" style={{ background: 'radial-gradient(closest-side, rgba(150,135,245,0.16), rgba(150,135,245,0))' }}></span>
-                            <span className="relative text-[13px] text-stone-500">Turnos cerrados</span>
-                            <b className="relative block text-[30px] lg:text-4xl font-bold tracking-[-0.04em] leading-[1.05] mt-1 mb-3 tabular-nums">{total}</b>
-                            <div className="relative flex h-2 rounded overflow-hidden bg-[#e8ecf7] gap-0.5">
-                              {pctCuadran > 0 && <i className="block h-full bg-gradient-to-r from-[#3fbf8a] to-[#0f7b4a]" style={{ width: `${pctCuadran}%` }}></i>}
-                              {pctCuadran < 100 && total > 0 && <i className="block h-full bg-gradient-to-r from-[#e0565c] to-[#c0262d]" style={{ width: `${100 - pctCuadran}%` }}></i>}
-                            </div>
-                            <div className="relative flex flex-wrap gap-x-4 gap-y-1 mt-2.5 text-[12.5px] text-stone-500">
-                              <span className="flex items-center gap-1.5"><i className="w-2 h-2 rounded-full bg-[#0f7b4a]"></i>Cuadraron <b className="text-stone-900 font-semibold">{cuadran}</b></span>
-                              <span className="flex items-center gap-1.5"><i className="w-2 h-2 rounded-full bg-[#c0262d]"></i>Con diferencia <b className="text-stone-900 font-semibold">{conDif}</b></span>
-                            </div>
-                          </div>
-                          <div className={tarjeta}>
-                            <div className="flex items-center gap-3.5">
-                              <div className="relative w-[64px] h-[64px] lg:w-[84px] lg:h-[84px] shrink-0">
-                                <svg viewBox="0 0 90 90" className="w-full h-full -rotate-90">
-                                  <circle cx="45" cy="45" r="36" fill="none" stroke="#e8ecf7" strokeWidth="10" />
-                                  <circle cx="45" cy="45" r="36" fill="none" stroke="#0f7b4a" strokeWidth="10" strokeLinecap="round" strokeDasharray={`${(pctCuadran / 100) * 226.2} 226.2`} />
-                                </svg>
-                                <span className="absolute inset-0 grid place-items-center text-sm lg:text-lg font-bold tracking-tight">{Math.round(pctCuadran)}%</span>
-                              </div>
-                              <div className="min-w-0">
-                                <span className="text-[13px] text-stone-500">Cuadraron</span>
-                                <b className="block text-lg lg:text-2xl font-bold tracking-tight text-[#0f7b4a] mt-0.5 whitespace-nowrap">{cuadran} de {total}</b>
+                        {/* Franja de resumen de una fila (antes: tres tarjetas de ~130 px que repetían «cuadraron» en el aro, la barra y la leyenda). */}
+                        <div className="px-4 sm:px-7 pt-4 lg:pt-5 shrink-0">
+                          <div className={`grid grid-cols-2 lg:grid-cols-[1.2fr_1fr_1fr_1.1fr] rounded-[18px] border ${borde} bg-white shadow-[0_1px_2px_rgba(20,10,50,0.04)]`}>
+                            <div className="px-[18px] py-3 min-w-0">
+                              <span className="block text-[11.5px] text-[#78749c]">Turnos cerrados</span>
+                              <b className="block text-[22px] font-bold tracking-[-0.03em] leading-[1.1] tabular-nums">{total}</b>
+                              <div className="flex h-[5px] rounded-[3px] overflow-hidden bg-[#e8ecf7] gap-0.5 mt-1.5">
+                                {pctCuadran > 0 && <i className="block h-full bg-[#16a34a]" style={{ width: `${pctCuadran}%` }}></i>}
+                                {pctCuadran < 100 && total > 0 && <i className="block h-full bg-[#e0565c]" style={{ width: `${100 - pctCuadran}%` }}></i>}
                               </div>
                             </div>
-                          </div>
-                          <div className={tarjeta}>
-                            <span className="text-[13px] text-stone-500">Diferencia acumulada</span>
-                            <b className={`block text-xl lg:text-2xl font-bold tracking-tight mt-1 tabular-nums ${acumulada < 0 ? 'text-[#c0262d]' : acumulada > 0 ? 'text-[#a15c07]' : 'text-stone-900'}`}>{acumulada === 0 ? 'S/ 0.00' : `${acumulada > 0 ? '+' : '-'} ${dinero(acumulada)}`}</b>
-                            <span className="block text-xs text-stone-500 mt-2">{conDif} turno{conDif === 1 ? '' : 's'} con diferencia</span>
+                            <div className={`px-[18px] py-3 min-w-0 border-l ${borde}`}>
+                              <span className="block text-[11.5px] text-[#78749c]">Cuadraron</span>
+                              <b className={`block text-[22px] font-bold tracking-[-0.03em] leading-[1.1] tabular-nums ${total > 0 && conDif === 0 ? 'text-[#0f7b4a]' : ''}`}>{cuadran} de {total}</b>
+                              <span className="block text-[11px] text-[#78749c]">{total > 0 ? `${Math.round(pctCuadran)} %` : '—'}</span>
+                            </div>
+                            <div className={`px-[18px] py-3 min-w-0 border-t lg:border-t-0 lg:border-l ${borde}`}>
+                              <span className="block text-[11.5px] text-[#78749c]">Con diferencia</span>
+                              <b className={`block text-[22px] font-bold tracking-[-0.03em] leading-[1.1] tabular-nums ${conDif > 0 ? 'text-[#c0262d]' : ''}`}>{conDif}</b>
+                              <span className="block text-[11px] text-[#78749c]">{conDif > 0 ? 'Revisa estos turnos' : 'Ninguno'}</span>
+                            </div>
+                            <div className={`px-[18px] py-3 min-w-0 border-t border-l lg:border-t-0 ${borde}`}>
+                              <span className="block text-[11.5px] text-[#78749c]">Diferencia acumulada</span>
+                              <b className={`block text-[22px] font-bold tracking-[-0.03em] leading-[1.1] tabular-nums ${acumulada < 0 ? 'text-[#c0262d]' : acumulada > 0 ? 'text-[#a15c07]' : ''}`}>{acumulada === 0 ? 'S/ 0.00' : `${acumulada > 0 ? '+' : '−'} ${dinero(acumulada)}`}</b>
+                              <span className="block text-[11px] text-[#78749c]">{acumulada === 0 ? 'Sin diferencia' : acumulada > 0 ? 'Sobró en total' : 'Faltó en total'}</span>
+                            </div>
                           </div>
                         </div>
 
@@ -177,7 +170,7 @@ export default function HistorialCierres({
                           </div>
                           <span className="text-[13px] text-stone-500">{rangoTexto}</span>
                           <span className="flex-1 hidden lg:block"></span>
-                          <button type="button" role="switch" aria-checked={soloConDiferenciaCierres} onClick={() => { setSoloConDiferenciaCierres((v) => !v); setCierreDetalle(null); }} className="inline-flex items-center gap-2.5 text-[13px] font-medium text-stone-700">
+                          <button type="button" role="switch" aria-checked={soloConDiferenciaCierres} onClick={() => { setSoloConDiferenciaCierres((v) => !v); setCierreDetalle(null); }} className="inline-flex items-center gap-2.5 text-[13px] font-medium text-stone-700 rounded-full p-1 -m-1 transition-colors hover:bg-[#f6f8ff] focus-visible:outline-2 focus-visible:outline-[#5b4bd6]">
                             <span className={`kz-sw ${soloConDiferenciaCierres ? 'on' : ''}`}><i></i></span>Solo con diferencia
                           </button>
                           {atajoCierres === 'fechas' && (
@@ -193,9 +186,25 @@ export default function HistorialCierres({
                         <div className="flex-1 min-h-0 px-4 sm:px-7 pb-5 grid grid-rows-[minmax(0,1fr)] lg:grid-cols-[minmax(0,1fr)_330px] gap-4">
                           <div className="min-h-0 overflow-y-auto hide-scrollbar lg:bg-white lg:border lg:border-[#e6e9f5] lg:rounded-[18px]">
                             {cargandoCierres ? (
-                              <p className="text-sm text-center py-10 text-stone-500">Cargando...</p>
+                              <div className="px-3 py-1" aria-busy="true" aria-label="Cargando cierres">
+                                {[0, 1, 2, 3, 4, 5].map((i) => (
+                                  <div key={i} className="flex items-center gap-3 py-3 border-b border-[#f1f3fa]">
+                                    <i className="block w-[30px] h-[30px] rounded-full bg-[#eceffa] motion-safe:animate-pulse"></i>
+                                    <span className="flex-1 min-w-0 space-y-1.5"><i className="block h-3 w-1/2 rounded bg-[#eceffa] motion-safe:animate-pulse"></i><i className="block h-2.5 w-1/3 rounded bg-[#eceffa] motion-safe:animate-pulse"></i></span>
+                                    <i className="block h-3 w-16 rounded bg-[#eceffa] motion-safe:animate-pulse"></i>
+                                    <i className="block h-5 w-20 rounded-full bg-[#eceffa] motion-safe:animate-pulse"></i>
+                                  </div>
+                                ))}
+                              </div>
                             ) : visibles.length === 0 ? (
-                              <p className="text-sm text-center py-10 text-stone-500">{soloConDiferenciaCierres && total > 0 ? 'Todos los turnos de este período cuadraron.' : 'No hay cierres de caja en ese rango.'}</p>
+                              <div className="text-center py-10 px-4 text-[13px] text-[#5f5b86]">
+                                {soloConDiferenciaCierres && total > 0 && <div className="w-11 h-11 rounded-full bg-[#dcf3e6] text-[#0f7b4a] grid place-items-center mx-auto mb-2.5"><i className="fa-solid fa-check"></i></div>}
+                                <b className="block text-[15px] text-[#2d284b] mb-0.5">{soloConDiferenciaCierres && total > 0 ? 'Todos los turnos cuadraron' : 'No hay cierres de caja en este período'}</b>
+                                {soloConDiferenciaCierres && total > 0 ? 'Ningún turno tiene diferencia en este rango.' : 'Prueba con otro rango.'}
+                                {((soloConDiferenciaCierres && total > 0) || atajoCierres !== '30dias') && (
+                                  <div><button type="button" onClick={() => (soloConDiferenciaCierres && total > 0 ? setSoloConDiferenciaCierres(false) : elegirAtajoCierres('30dias'))} className={`mt-3.5 h-10 px-[18px] rounded-full border ${borde} bg-white hover:bg-[#f6f8ff] text-[13px] font-semibold text-stone-700 transition-[transform,background-color] duration-150 active:scale-[0.97]`}>{soloConDiferenciaCierres && total > 0 ? 'Ver todos los turnos' : 'Ver 30 días'}</button></div>
+                                )}
+                              </div>
                             ) : (
                               <>
                                 {/* Celular: una tarjeta por turno */}
@@ -219,30 +228,32 @@ export default function HistorialCierres({
                                   ))}
                                 </div>
 
-                                {/* PC: tabla */}
+                                {/* PC: tabla. Tres columnas que caben siempre; fondo y efectivo están en el detalle (antes «Contado» y «Diferencia» quedaban fuera del borde). */}
                                 <table className="hidden lg:table w-full border-collapse">
                                   <thead>
                                     <tr className="text-left text-xs font-medium text-stone-500">
-                                      {['Cajero', 'Apertura', 'Cierre'].map((c) => <th key={c} className={`sticky top-0 z-[2] bg-white px-3 py-3.5 border-b ${borde} whitespace-nowrap font-medium`}>{c}</th>)}
-                                      {['Fondo', 'En efectivo', 'Contado', 'Diferencia'].map((c) => <th key={c} className={`sticky top-0 z-[2] bg-white px-3 py-3.5 border-b ${borde} whitespace-nowrap text-right font-medium`}>{c}</th>)}
+                                      <th className={`sticky top-0 z-[2] bg-white px-3 py-3.5 border-b ${borde} whitespace-nowrap font-medium`}>Turno</th>
+                                      <th className={`sticky top-0 z-[2] bg-white px-3 py-3.5 border-b ${borde} whitespace-nowrap text-right font-medium`}>Contado</th>
+                                      <th className={`sticky top-0 z-[2] bg-white px-3 py-3.5 border-b ${borde} whitespace-nowrap font-medium`}>Resultado</th>
                                     </tr>
                                   </thead>
                                   <tbody>
                                     {grupos.map((g) => (
                                       <React.Fragment key={g.etiqueta}>
                                         <tr className="bg-[#f9fafd] text-xs font-semibold text-stone-500">
-                                          <td colSpan={5} className="px-3 py-2.5">{g.etiqueta}</td>
-                                          <td colSpan={2} className="px-3 py-2.5 text-right">{g.turnos.length} turno{g.turnos.length === 1 ? '' : 's'}</td>
+                                          <td colSpan={2} className="px-3 py-2.5">{g.etiqueta}</td>
+                                          <td className="px-3 py-2.5 whitespace-nowrap">{g.turnos.length} turno{g.turnos.length === 1 ? '' : 's'}</td>
                                         </tr>
                                         {g.turnos.map((t) => (
-                                          <tr key={t.id} onClick={() => setCierreDetalle(t.id)} className={`cursor-pointer text-[13.5px] text-stone-700 transition ${panel && panel.id === t.id ? 'bg-[#eff2fd] shadow-[inset_3px_0_0_#5b4bd6]' : 'hover:bg-[#fafbfe]'}`}>
-                                            <td className="px-3 py-3 border-b border-[#f1f3fa] whitespace-nowrap max-w-[140px] truncate">{t.cajeros?.nombre || 'Cajero'}</td>
-                                            <td className="px-3 py-3 border-b border-[#f1f3fa] whitespace-nowrap text-stone-500">{horaApertura(t)}</td>
-                                            <td className="px-3 py-3 border-b border-[#f1f3fa] whitespace-nowrap text-stone-500">{hora(t.fecha_cierre)}</td>
-                                            <td className="px-3 py-3 border-b border-[#f1f3fa] whitespace-nowrap text-right tabular-nums font-semibold text-stone-900">S/ {formatoSoles(Number(t.monto_inicial || 0))}</td>
-                                            <td className="px-3 py-3 border-b border-[#f1f3fa] whitespace-nowrap text-right tabular-nums font-semibold text-stone-900">S/ {formatoSoles(Number(t.ventas_sistema || 0))}</td>
+                                          <tr key={t.id} tabIndex={0} onClick={() => setCierreDetalle(t.id)} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setCierreDetalle(t.id); } }} className={`cursor-pointer text-[13.5px] text-stone-700 transition-colors duration-150 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[#5b4bd6] ${panel && panel.id === t.id ? 'bg-[#eff2fd] shadow-[inset_3px_0_0_#5b4bd6]' : 'hover:bg-[#f6f8ff]'}`}>
+                                            <td className="px-3 py-2.5 border-b border-[#f1f3fa] whitespace-nowrap">
+                                              <span className="flex items-center gap-2.5">
+                                                <span className="w-[30px] h-[30px] rounded-full bg-gradient-to-br from-[#9687f5] to-[#5b4bd6] text-white grid place-items-center text-[11px] font-bold shrink-0">{iniciales(t.cajeros?.nombre, 'C')}</span>
+                                                <span className="min-w-0"><span className="block font-semibold text-stone-900 leading-tight max-w-[190px] truncate">{t.cajeros?.nombre || 'Cajero'}</span><span className="block text-[11.5px] text-[#78749c] mt-0.5">{horaApertura(t)} – {hora(t.fecha_cierre)} · {duracion(t)}</span></span>
+                                              </span>
+                                            </td>
                                             <td className="px-3 py-3 border-b border-[#f1f3fa] whitespace-nowrap text-right tabular-nums font-semibold text-stone-900">S/ {formatoSoles(Number(t.monto_final_real || 0))}</td>
-                                            <td className="px-3 py-3 border-b border-[#f1f3fa] whitespace-nowrap text-right">{celdaDif(t)}</td>
+                                            <td className="px-3 py-3 border-b border-[#f1f3fa] whitespace-nowrap">{celdaDif(t)}</td>
                                           </tr>
                                         ))}
                                       </React.Fragment>
@@ -254,7 +265,7 @@ export default function HistorialCierres({
                           </div>
 
                           <div className="hidden lg:block min-h-0 overflow-y-auto hide-scrollbar">
-                            {panel ? detalleCierre(panel) : <p className="text-sm text-stone-500 text-center py-10">Elige un turno para ver su detalle.</p>}
+                            {panel ? <div key={panel.id} className="kz-ficha-entra">{detalleCierre(panel)}</div> : <p className="text-sm text-stone-500 text-center py-10">Elige un turno para ver su detalle.</p>}
                           </div>
                         </div>
                       </div>

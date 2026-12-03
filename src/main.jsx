@@ -237,6 +237,7 @@ const ES_RUTA_ADMIN = typeof window !== 'undefined' && esRutaAdmin(window.locati
         const precargar = () => {
           import('./FiadosModal.jsx');
           import('./HistorialVentas.jsx');
+          import('./HistorialCierres.jsx');
           import('./CierreCaja.jsx');
           import('./DashboardVentas.jsx');
           import('./EntradaMercaderia.jsx');

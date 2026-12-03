@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { startTransition } from 'react';
 import { dinero } from './lib/dinero.js';
 import { diferenciaArqueo, totalConteo } from './lib/arqueo.js';
 import { antiguedadTurno } from './lib/turnos.js';
@@ -147,7 +147,7 @@ export default function CierreCaja({
                         </div>
                       </div>
                       <div className="shrink-0 bg-white border-t border-stone-100 px-4 sm:px-5 py-3 flex items-center gap-2.5 shadow-[0_-8px_24px_-14px_rgba(40,10,90,0.18)]">
-                        <button type="button" onClick={() => { setResumenCierre(null); abrirHistorialCierres(); }} className="h-[46px] px-4 rounded-[14px] bg-[#ebf0ff] hover:bg-[#dde4fa] text-[#2d284b] font-bold text-[13px] inline-flex items-center gap-2"><i className="fa-solid fa-clock-rotate-left text-xs"></i><span>Ver<span className="hidden sm:inline"> historial de</span> cierres</span></button>
+                        <button type="button" onPointerEnter={() => import('./HistorialCierres.jsx')} onClick={() => startTransition(() => { setResumenCierre(null); abrirHistorialCierres(); })} className="h-[46px] px-4 rounded-[14px] bg-[#ebf0ff] hover:bg-[#dde4fa] text-[#2d284b] font-bold text-[13px] inline-flex items-center gap-2"><i className="fa-solid fa-clock-rotate-left text-xs"></i><span>Ver<span className="hidden sm:inline"> historial de</span> cierres</span></button>
                         <span className="flex-1"></span>
                         <button type="button" onClick={() => setResumenCierre(null)} className="h-[46px] px-6 rounded-[14px] bg-[#5b4bd6] hover:bg-[#473bb5] text-white font-bold text-[13.5px] shadow-lg shadow-[#5b4bd6]/30">Listo</button>
                       </div>

@@ -15,12 +15,16 @@ export default function VentanasHistoriales({
 }) {
   return (
     <>
-      {modalHistorialCierres && (
-        <ModalHistorialCierres
-          {...{ abrirHistorialDelDia, bodegaId, etiquetaDiaHistorial, notificar, sbClient }}
-          cerrar={() => setModalHistorialCierres(false)}
-        />
-      )}
+      {/* La frontera de carga queda siempre montada: así, al pasar de Ventas a Cierres (en una transición) la ventana
+          actual sigue a la vista hasta que la otra esté lista, en vez de dejar un instante la pantalla de venta. */}
+      <Suspense fallback={null}>
+        {modalHistorialCierres && (
+          <ModalHistorialCierres
+            {...{ abrirHistorialDelDia, bodegaId, etiquetaDiaHistorial, notificar, sbClient }}
+            cerrar={() => setModalHistorialCierres(false)}
+          />
+        )}
+      </Suspense>
 
       {/* Modal: Historial de Toma de Inventario -- comparar, producto por
           producto, si un día cuadró contra el sistema y otro no. */}

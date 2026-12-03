@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { startTransition } from 'react';
 import VentanaModulo from './VentanaModulo.jsx';
 import { IconoTrazo } from './pos/componentes.jsx';
 import { ventaHistorialParaBoleta } from './lib/boletaHistorial.js';
@@ -80,7 +80,6 @@ export default function HistorialVentas({
                 const circuloPago = (v, tam = 'w-8 h-8') => { const [icono, color] = iconoPago(v); return <span className={`${tam} rounded-full bg-gradient-to-br ${color} text-white grid place-items-center text-[13px] shrink-0`}><i className={`fa-solid ${icono}`}></i></span>; };
                 const borde = 'border-[#e6e9f5]';
                 const botonFantasma = `h-10 px-[17px] rounded-full border ${borde} bg-white hover:bg-[#f7f8fc] text-[13px] font-medium text-stone-700 inline-flex items-center justify-center gap-2 transition whitespace-nowrap`;
-                const chispa = (<svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M12 3c.6 4.6 2.4 6.4 7 7-4.6.6-6.4 2.4-7 7-.6-4.6-2.4-6.4-7-7 4.6-.6 6.4-2.4 7-7Z" /><path d="M19 15c.3 1.8 1 2.5 2.8 2.8-1.8.3-2.5 1-2.8 2.8-.3-1.8-1-2.5-2.8-2.8 1.8-.3 2.5-1 2.8-2.8Z" /></svg>);
 
                 // Reenvía la boleta (PDF) por WhatsApp, por si no se mandó al cobrar.
                 const enviarWsp = (v) => enviarBoletaWhatsApp(ventaHistorialParaBoleta(v));
@@ -144,7 +143,7 @@ export default function HistorialVentas({
                 // Acciones del ticket: en PC van en una barra fija abajo del panel (antes quedaban fuera de pantalla).
                 const accionesVenta = (v) => (
                     <div className="flex flex-col gap-2">
-                      <button onClick={() => setReciboReimpresion(v)} className="kz-pri h-12 text-sm font-semibold inline-flex items-center justify-center gap-2"><i className="fa-solid fa-print text-xs"></i><span>Reimprimir boleta</span>{chispa}</button>
+                      <button onClick={() => setReciboReimpresion(v)} className="h-12 rounded-full bg-[#f3f5ff] hover:bg-[#e6ebff] text-[#2d284b] text-sm font-bold inline-flex items-center justify-center gap-2 transition-[transform,background-color] duration-150 active:scale-[0.97] focus-visible:outline-2 focus-visible:outline-[#5b4bd6]"><i className="fa-solid fa-print text-xs"></i><span>Reimprimir boleta</span></button>
                       {!v.anulada && (
                         <div className={`grid gap-2 ${esAdmin ? 'grid-cols-[1fr_auto]' : 'grid-cols-1'}`}>
                           <button onClick={() => enviarWsp(v)} className={`${botonFantasma} h-11`}><IconoTrazo nombre="chat" className="w-4 h-4" /> Enviar por WhatsApp</button>
@@ -177,7 +176,7 @@ export default function HistorialVentas({
                     acciones={esAdmin && (
                       <div className={`${ventaElegida ? 'hidden lg:inline-flex' : 'inline-flex'} bg-[#f3f5ff] rounded-full p-[3px] shrink-0`}>
                         <button type="button" className="h-8 px-3.5 sm:px-4 rounded-full text-[12.5px] font-bold text-[#2d284b] bg-white shadow-[0_1px_3px_rgba(20,10,50,0.14)]">Ventas</button>
-                        <button type="button" onClick={() => { setModalHistorial(false); abrirHistorialCierres(); }} className="h-8 px-3.5 sm:px-4 rounded-full text-[12.5px] font-semibold text-[#78749c] hover:text-[#2d284b] whitespace-nowrap transition">Cierres<span className="hidden sm:inline"> de caja</span></button>
+                        <button type="button" onPointerEnter={() => import('./HistorialCierres.jsx')} onFocus={() => import('./HistorialCierres.jsx')} onClick={() => startTransition(() => { setModalHistorial(false); abrirHistorialCierres(); })} className="h-8 px-3.5 sm:px-4 rounded-full text-[12.5px] font-semibold text-[#78749c] hover:text-[#2d284b] whitespace-nowrap transition">Cierres<span className="hidden sm:inline"> de caja</span></button>
                       </div>
                     )}
                     onClose={() => { setModalHistorial(false); setVentaDetalleHistorial(null); setMenuVentaHistorial(null); }}

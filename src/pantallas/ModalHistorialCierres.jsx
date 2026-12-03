@@ -1,6 +1,6 @@
 // Contenedor del Historial de cierres: se monta al abrirlo y se desmonta al cerrarlo. Su estado
 // (rango, atajo, detalle) vive en useHistorialCierres, no en PosApp.
-import React, { Suspense } from 'react';
+import React from 'react';
 import { HistorialCierres } from '../pos/perezosos.js';
 import useHistorialCierres from '../pos/useHistorialCierres.js';
 import { formatoSoles } from '../pos/utilidades.js';
@@ -10,7 +10,7 @@ export default function ModalHistorialCierres({
 }) {
   const h = useHistorialCierres({ bodegaId, notificar, sbClient });
   return (
-    <Suspense fallback={null}>
+    <>
       <HistorialCierres
         abrirHistorialDelDia={abrirHistorialDelDia}
         atajoCierres={h.atajoCierres}
@@ -31,6 +31,6 @@ export default function ModalHistorialCierres({
         setSoloConDiferenciaCierres={h.setSoloConDiferenciaCierres}
         soloConDiferenciaCierres={h.soloConDiferenciaCierres}
       />
-    </Suspense>
+    </>
   );
 }

@@ -28,8 +28,8 @@ export default function VentanasReportes({
         />
       )}
 
+      <Suspense fallback={null}>
       {modalHistorial && (
-        <Suspense fallback={null}>
           <HistorialVentas
             abrirHistorialCierres={abrirHistorialCierres}
             anularVentaHoy={anularVentaHoy}
@@ -61,11 +61,11 @@ export default function VentanasReportes({
             ventaDetalleHistorial={ventaDetalleHistorial}
             ventasDelDia={ventasDelDia}
           />
-        </Suspense>
       )}
+      </Suspense>
 
+      <Suspense fallback={null}>
       {(modalCierreCaja || resumenCierre) && (
-        <Suspense fallback={null}>
           <CierreCaja
             abrirHistorialCierres={abrirHistorialCierres}
             arqueoEsperado={arqueoEsperado}
@@ -88,8 +88,8 @@ export default function VentanasReportes({
             etiquetaCuandoTurno={etiquetaCuandoTurno}
             vuelto={vuelto}
           />
-        </Suspense>
       )}
+      </Suspense>
     </>
   );
 }
