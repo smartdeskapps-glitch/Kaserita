@@ -20,7 +20,7 @@ export default function VentanasFiadosYProveedores({
   setModalCuentasPagar, setModalNuevoCliente, setModalNuevoProveedor, setMontoAbonoDeuda,
   setMontoMovimientoProveedor, setMostrarHistorialCompletoDeuda, setOrdenDeudores,
   setPagoRegistrado, setProveedorSeleccionado,
-  modalGastos, setModalGastos, bodegaId, cajeroId, esModoDemo, notificar, sbClient
+  modalGastos, setModalGastos, bodegaId, cajeroId, esModoDemo, notificar, sbClient, turnoActivo, ventasDemoRef
 }) {
   return (
     <>
@@ -33,6 +33,8 @@ export default function VentanasFiadosYProveedores({
             notificar={notificar}
             onClose={() => setModalGastos(false)}
             sbClient={sbClient}
+            turnoActivo={turnoActivo}
+            ventasDemoRef={ventasDemoRef}
           />
         </Suspense>
       )}

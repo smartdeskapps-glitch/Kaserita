@@ -1739,7 +1739,7 @@ const ES_RUTA_ADMIN = typeof window !== 'undefined' && esRutaAdmin(window.locati
             setModalCuentasPagar, setModalNuevoCliente, setModalNuevoProveedor, setMontoAbonoDeuda,
             setMontoMovimientoProveedor, setMostrarHistorialCompletoDeuda, setOrdenDeudores,
             setPagoRegistrado, setProveedorSeleccionado,
-            modalGastos, setModalGastos, bodegaId, cajeroId: cajeroSeleccionado?.id, esModoDemo, notificar, sbClient
+            modalGastos, setModalGastos, bodegaId, cajeroId: cajeroSeleccionado?.id, esModoDemo, notificar, sbClient, turnoActivo, ventasDemoRef
           }} />
 
           <VentanasHistoriales {...{

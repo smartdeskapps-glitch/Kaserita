@@ -74,6 +74,9 @@ export default function CierreCaja({
                                 </div>
                                 <div className="flex justify-between items-baseline py-[7px] text-[13px]"><span className="font-semibold text-stone-500">Fondo inicial</span><b>{dinero(f.inicio)}</b></div>
                                 <div className="flex justify-between items-baseline py-[7px] text-[13px]"><span className="font-semibold text-stone-500">+ Ventas en efectivo</span><b>{dinero(f.ventas)}</b></div>
+                                {f.gastosEfectivo > 0 && (
+                                  <div className="flex justify-between items-baseline py-[7px] text-[13px]"><span className="font-semibold text-rose-600">− Gastos en efectivo</span><b className="text-rose-600">− {dinero(f.gastosEfectivo)}</b></div>
+                                )}
                                 <div className="flex justify-between items-baseline pt-3 mt-1.5 border-t-2 border-dashed border-[#d2d9f5]"><span className="font-bold text-[13px]">Deberías tener</span><b className="text-[28px] font-extrabold text-[#2d284b] tracking-tight leading-none">{dinero(f.esperado)}</b></div>
                               </>
                             )}

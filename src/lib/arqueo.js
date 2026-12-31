@@ -27,9 +27,9 @@ export const desgloseMediosPago = (ventas) => {
   return d;
 };
 
-// "Deberías tener" en la caja: fondo inicial + efectivo del turno.
-export const esperadoEnCaja = (montoInicial, ventas) =>
-  redondear2((Number(montoInicial) || 0) + efectivoEntrante(ventas));
+// "Deberías tener" en la caja: fondo inicial + efectivo del turno - gastos pagados de caja.
+export const esperadoEnCaja = (montoInicial, ventas, gastosCaja = 0) =>
+  redondear2((Number(montoInicial) || 0) + efectivoEntrante(ventas) - (Number(gastosCaja) || 0));
 
 // Positivo = sobra dinero, negativo = falta.
 export const diferenciaArqueo = (contado, esperado) =>

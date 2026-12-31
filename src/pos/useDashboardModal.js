@@ -2,6 +2,7 @@
 // resaltados). Solo existe mientras el modal está abierto (ver src/pantallas/ModalDashboard.jsx),
 // así que escribir aquí no redibuja el resto del POS. Mismo código que estaba en src/pos/useDashboard.js.
 import { resumirVentasPeriodo, agruparVentasPorDia, calcularCambioPct } from '../lib/dashboard.js';
+import { obtenerGastosDemo, resumirGastos } from '../lib/gastos.js';
 import { zonaLocal, mensajeError } from './utilidades.js';
 import { fechaHoyISO, fechaISOLocal, asegurarXLSX } from '../PanelAdminCompartido.jsx';
 import { useEffect, useMemo, useState } from 'react';
@@ -62,7 +63,8 @@ export default function useDashboardModal({
         const f = new Date(v.fecha_hora);
         return f >= inicioAnterior && f <= finAnterior;
       });
-      setResumenPeriodo(resumirVentasPeriodo(enRango, anterior));
+      const gastosDemo = resumirGastos(obtenerGastosDemo(desde, hasta));
+      setResumenPeriodo({ ...resumirVentasPeriodo(enRango, anterior), gastos: gastosDemo.total, gastosDetalle: gastosDemo });
 
       setClientesDeuda(clientesLista.filter((c) => (Number(c.saldo_actual) || 0) > 0).sort((a, b) => (Number(b.saldo_actual) || 0) - (Number(a.saldo_actual) || 0)));
       setProveedoresDeudaDash([]);
@@ -140,17 +142,22 @@ export default function useDashboardModal({
             : null,
           // Gastos anotados en el período (módulo Gastos): se restan de la utilidad. Si la consulta
           // falla simplemente no se muestran (no rompe el dashboard).
-          sbClient
+          sbClient.rpc('dashboard_gastos_resumen', { p_bodega_id: bodegaId, p_desde: desde, p_hasta: hasta }),
+        ]);
+        let gastosDetalle = null;
+        if (!resGastos.error && resGastos.data && typeof resGastos.data === 'object') {
+          gastosDetalle = resGastos.data;
+        } else {
+          const { data: filasGastos, error: errGastosFallback } = await sbClient
             .from('gastos')
-            .select('monto')
+            .select('fecha, categoria, monto, sale_de_caja')
             .eq('bodega_id', bodegaId)
             .gte('fecha', desde)
             .lte('fecha', hasta)
-            .limit(5000),
-        ]);
-        const gastosPeriodo = resGastos.error
-          ? null
-          : +(resGastos.data || []).reduce((s, g) => s + (Number(g.monto) || 0), 0).toFixed(2);
+            .limit(5000);
+          if (!errGastosFallback) gastosDetalle = resumirGastos(filasGastos || []);
+        }
+        const gastosPeriodo = gastosDetalle ? +(Number(gastosDetalle.total) || 0).toFixed(2) : null;
 
         // Si falla el resumen de combos, simplemente no se muestra.
         try {
@@ -176,7 +183,7 @@ export default function useDashboardModal({
 
         const { data: resumen, error: errResumen } = resResumen;
         if (!errResumen && resumen && typeof resumen === 'object') {
-          setResumenPeriodo({ ...resumen, gastos: gastosPeriodo });
+          setResumenPeriodo({ ...resumen, gastos: gastosPeriodo, gastosDetalle });
         } else {
           // Plan B si la funcion SQL aun no existe: las consultas de
           // siempre (Supabase las corta en 1.000 filas, por eso se prefiere
@@ -203,7 +210,7 @@ export default function useDashboardModal({
             .gte('fecha_hora', inicioAnterior.toISOString())
             .lte('fecha_hora', finAnterior.toISOString());
           if (errAnterior) throw errAnterior;
-          setResumenPeriodo({ ...resumirVentasPeriodo(data || [], dataAnterior || []), gastos: gastosPeriodo });
+          setResumenPeriodo({ ...resumirVentasPeriodo(data || [], dataAnterior || []), gastos: gastosPeriodo, gastosDetalle });
         }
 
         if (resDeudores.error) throw resDeudores.error;
@@ -256,9 +263,19 @@ export default function useDashboardModal({
     const numVentas = Number(R.n) || 0;
     const ticketPromedio = numVentas ? totalVenta / numVentas : 0;
     const margenPct = totalVenta ? (totalUtilidad / totalVenta) * 100 : 0;
-    // Gastos del período (null = no disponible, p. ej. modo demo): lo que queda es utilidad - gastos.
+    // Gastos del período (null = no disponible): lo que queda es utilidad - gastos.
     const hayGastos = R.gastos != null && Number.isFinite(Number(R.gastos));
     const totalGastos = hayGastos ? Number(R.gastos) : 0;
+    const numGastos = Number(R.gastosDetalle?.n) || 0;
+    const gastosPorCategoria = (R.gastosDetalle?.por_categoria || []).map((c) => {
+      const total = Number(c.total) || 0;
+      return {
+        categoria: c.categoria,
+        total,
+        n: Number(c.n) || 0,
+        pct: totalGastos > 0 ? (total / totalGastos) * 100 : 0,
+      };
+    });
     const utilidadNeta = totalUtilidad - totalGastos;
 
     const porHora = Array.from({ length: 24 }, (_, h) => ({
@@ -332,7 +349,7 @@ export default function useDashboardModal({
 
     return {
       totalVenta, totalUtilidad, totalCosto, numVentas, ticketPromedio, margenPct,
-      hayGastos, totalGastos, utilidadNeta,
+      hayGastos, totalGastos, numGastos, gastosPorCategoria, utilidadNeta,
       porHora, maxHora, horaPico, porDia, maxDia, porMedio, topProductos, maxProducto,
       numDeudores, totalDeuda, maxDeuda,
       numProveedoresDeuda, totalPorPagar, maxPorPagar,
@@ -388,6 +405,8 @@ export default function useDashboardModal({
       'Venta Total': dashStats.totalVenta,
       'Utilidad': dashStats.totalUtilidad,
       'Costo': dashStats.totalCosto,
+      'Gastos': dashStats.totalGastos,
+      'Utilidad Neta': dashStats.utilidadNeta,
       'Margen %': +dashStats.margenPct.toFixed(1),
       'Ticket Promedio': +dashStats.ticketPromedio.toFixed(2),
       'N° de Ventas': dashStats.numVentas,
@@ -395,6 +414,18 @@ export default function useDashboardModal({
       'Cambio Utilidad vs Período Anterior %': +dashStats.cambioUtilidadPct.toFixed(1)
     }]);
     XLSX.utils.book_append_sheet(libro, hojaResumen, 'Resumen');
+
+    const hojaGastos = XLSX.utils.json_to_sheet(
+      dashStats.gastosPorCategoria.length > 0
+        ? dashStats.gastosPorCategoria.map((g) => ({
+            Categoría: g.categoria,
+            Cantidad: g.n,
+            Total: g.total,
+            'Porcentaje %': +g.pct.toFixed(1),
+          }))
+        : [{ Categoría: 'Sin gastos en este período', Cantidad: 0, Total: 0, 'Porcentaje %': 0 }]
+    );
+    XLSX.utils.book_append_sheet(libro, hojaGastos, 'Gastos');
 
     const hojaHoras = XLSX.utils.json_to_sheet(
       dashStats.porHora.map((h) => ({ Hora: `${String(h.hora).padStart(2, '0')}:00`, 'N° Ventas': h.cantidad, Total: h.total }))

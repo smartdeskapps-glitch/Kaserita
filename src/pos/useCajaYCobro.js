@@ -1,6 +1,7 @@
 // Sección del POS extraída de src/main.jsx (hook): mismo código, mismo orden de
 // hooks. Recibe lo que usa del resto del POS y devuelve lo que el resto usa.
 import { efectivoEntrante, desgloseMediosPago, totalConteo, diferenciaArqueo } from '../lib/arqueo.js';
+import { gastosEfectivoTurnoDemo } from '../lib/gastos.js';
 import { useEffect } from 'react';
 import { mensajeError, generarUUID, asegurarJsPDF, formatoFechaHoraBoleta } from './utilidades.js';
 import { antiguedadTurno } from '../lib/turnos.js';
@@ -88,6 +89,20 @@ export default function useCajaYCobro({
     return { n: lista.length, total: lista.reduce((acc, v) => acc + (Number(v.total_venta) || 0), 0) };
   };
 
+  const calcularGastosEfectivoTurno = async () => {
+    if (!turnoActivo) return 0;
+    if (esModoDemo) return gastosEfectivoTurnoDemo(turnoActivo.id);
+    if (!sbClient || !bodegaId) return 0;
+    const { data, error } = await sbClient
+      .from('gastos')
+      .select('monto')
+      .eq('bodega_id', bodegaId)
+      .eq('turno_id', turnoActivo.id)
+      .eq('sale_de_caja', true);
+    if (error) return 0;
+    return +(data || []).reduce((acc, g) => acc + (Number(g.monto) || 0), 0).toFixed(2);
+  };
+
   // Abre el modal de cierre ya mostrando cuánto debería haber en caja,
   // para que el cajero sepa qué buscar antes de contar el efectivo.
   const abrirCierreCaja = async () => {
@@ -98,15 +113,17 @@ export default function useCajaYCobro({
     setArqueoEsperado(null);
     if (!turnoActivo) return;
     const montoIni = Number(turnoActivo.monto_inicial) || 0;
-    const [ventasEfectivo, desglose, resumenVentas] = await Promise.all([
+    const [ventasEfectivo, desglose, resumenVentas, gastosEfectivo] = await Promise.all([
       calcularVentasEfectivoTurno(),
       calcularDesgloseMedioPagoTurno(),
-      calcularResumenVentasTurno()
+      calcularResumenVentasTurno(),
+      calcularGastosEfectivoTurno()
     ]);
     setArqueoEsperado({
       inicio: montoIni,
       ventas: ventasEfectivo,
-      esperado: +(montoIni + ventasEfectivo).toFixed(2),
+      gastosEfectivo,
+      esperado: +(montoIni + ventasEfectivo - gastosEfectivo).toFixed(2),
       desglose,
       cantidadVentas: resumenVentas.n,
       totalVendido: resumenVentas.total

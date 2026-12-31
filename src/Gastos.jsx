@@ -1,6 +1,13 @@
 import React from 'react';
 import { dinero } from './lib/dinero.js';
+import { resumirVentasPeriodo } from './lib/dashboard.js';
 import { fechaHoyISO, fechaISOLocal } from './lib/fechas.js';
+import {
+  actualizarGastoDemo,
+  agregarGastoDemo,
+  eliminarGastoDemo,
+  obtenerGastosDemo,
+} from './lib/gastos.js';
 import { generarUUID, mensajeError, zonaLocal } from './pos/utilidades.js';
 import VentanaModulo from './VentanaModulo.jsx';
 
@@ -38,19 +45,21 @@ function Barra({ valor, className }) {
   return <i className={`gst-barra block h-full rounded-full ${className}`} style={{ transform: `scaleX(${w})` }} />;
 }
 
-export default function Gastos({ bodegaId, cajeroId, esModoDemo, notificar, onClose, sbClient }) {
+export default function Gastos({ bodegaId, cajeroId, esModoDemo, notificar, onClose, sbClient, turnoActivo, ventasDemoRef }) {
   const [mes, setMes] = React.useState(() => mesDe(hoyISO()));
   const [gastos, setGastos] = React.useState([]);
   const [cargando, setCargando] = React.useState(true);
   const [cambiando, setCambiando] = React.useState(false);
   const [utilidad, setUtilidad] = React.useState(null);
+  const [ventaTotal, setVentaTotal] = React.useState(null);
   const [guardando, setGuardando] = React.useState(false);
   const [registrado, setRegistrado] = React.useState(false);
   const [borrando, setBorrando] = React.useState(null);
+  const [editando, setEditando] = React.useState(null);
   const [saliendo, setSaliendo] = React.useState(null);
   const [nuevoId, setNuevoId] = React.useState(null);
   const [fechaModo, setFechaModo] = React.useState('hoy');
-  const [form, setForm] = React.useState({ monto: '', categoria: '', descripcion: '', fecha: hoyISO() });
+  const [form, setForm] = React.useState({ monto: '', categoria: '', descripcion: '', fecha: hoyISO(), sale_de_caja: false });
   const refMonto = React.useRef(null);
   const refOtros = React.useRef(null);
 
@@ -65,9 +74,20 @@ export default function Gastos({ bodegaId, cajeroId, esModoDemo, notificar, onCl
     setCargando(true);
     setBorrando(null);
     if (esModoDemo || !sbClient || !bodegaId) {
+      setGastos(obtenerGastosDemo(desde, hasta));
+      if (esModoDemo && ventasDemoRef?.current) {
+        const ini = new Date(`${desde}T00:00:00`);
+        const fin = new Date(`${hasta}T23:59:59.999`);
+        const enMes = ventasDemoRef.current.filter((v) => { const f = new Date(v.fecha_hora); return f >= ini && f <= fin; });
+        const r = resumirVentasPeriodo(enMes, []);
+        setUtilidad(Number(r.utilidad) || 0);
+        setVentaTotal(Number(r.total) || 0);
+      } else {
+        setUtilidad(null);
+        setVentaTotal(null);
+      }
       setCargando(false);
       setCambiando(false);
-      setUtilidad(null);
       return undefined;
     }
     (async () => {
@@ -81,7 +101,9 @@ export default function Gastos({ bodegaId, cajeroId, esModoDemo, notificar, onCl
         if (resGastos.error) throw resGastos.error;
         setGastos(resGastos.data || []);
         const u = resResumen.data && typeof resResumen.data === 'object' ? Number(resResumen.data.utilidad) : NaN;
+        const vt = resResumen.data && typeof resResumen.data === 'object' ? Number(resResumen.data.total) : NaN;
         setUtilidad(Number.isFinite(u) ? u : null);
+        setVentaTotal(Number.isFinite(vt) ? vt : null);
       } catch (err) {
         if (!vigente) return;
         console.warn(err);
@@ -127,6 +149,26 @@ export default function Gastos({ bodegaId, cajeroId, esModoDemo, notificar, onCl
     setForm((f) => ({ ...f, fecha: modo === 'hoy' ? hoy : modo === 'ayer' ? ayerISO() : (f.fecha || hoy) }));
   };
 
+  const empezarEdicion = (g) => {
+    setBorrando(null);
+    setEditando(g);
+    setFechaModo(g.fecha === hoy ? 'hoy' : g.fecha === ayerISO() ? 'ayer' : 'otra');
+    setForm({
+      monto: String(g.monto),
+      categoria: g.categoria || '',
+      descripcion: g.descripcion || '',
+      fecha: g.fecha || hoy,
+      sale_de_caja: Boolean(g.sale_de_caja),
+    });
+    refMonto.current?.focus({ preventScroll: true });
+  };
+
+  const cancelarEdicion = () => {
+    setEditando(null);
+    setFechaModo('hoy');
+    setForm({ monto: '', categoria: '', descripcion: '', fecha: hoy, sale_de_caja: false });
+  };
+
   const guardar = async (e) => {
     e.preventDefault();
     const monto = Math.round((parseFloat(form.monto) || 0) * 100) / 100;
@@ -134,6 +176,7 @@ export default function Gastos({ bodegaId, cajeroId, esModoDemo, notificar, onCl
     if (!form.categoria) { notificar('Elige la categoría del gasto.', 'error'); return; }
     if (esOtros && !form.descripcion.trim()) { notificar('Escribe qué gasto es.', 'error'); return; }
     if (!form.fecha || form.fecha > hoy) { notificar('La fecha no puede ser futura.', 'error'); return; }
+    const saleDeCaja = Boolean(form.sale_de_caja);
     const fila = {
       bodega_id: bodegaId,
       fecha: form.fecha,
@@ -141,22 +184,57 @@ export default function Gastos({ bodegaId, cajeroId, esModoDemo, notificar, onCl
       categoria: form.categoria,
       descripcion: form.descripcion.trim() || null,
       cajero_id: cajeroId || null,
+      sale_de_caja: saleDeCaja,
+      turno_id: saleDeCaja ? (editando?.turno_id || turnoActivo?.id || null) : null,
     };
     setGuardando(true);
     try {
+      const enMes = form.fecha >= desde && form.fecha <= hasta;
+      if (editando) {
+        let actualizado = { ...editando, ...fila };
+        if (esModoDemo) {
+          actualizado = actualizarGastoDemo(editando.id, fila) || actualizado;
+        } else if (sbClient) {
+          const { data, error } = await sbClient
+            .from('gastos')
+            .update({
+              fecha: fila.fecha,
+              monto: fila.monto,
+              categoria: fila.categoria,
+              descripcion: fila.descripcion,
+              sale_de_caja: fila.sale_de_caja,
+              turno_id: fila.turno_id,
+            })
+            .eq('id', editando.id)
+            .eq('bodega_id', bodegaId)
+            .select()
+            .single();
+          if (error) throw error;
+          actualizado = data;
+        }
+        setGastos((prev) => (enMes ? ordenar(prev.map((x) => (x.id === editando.id ? actualizado : x))) : prev.filter((x) => x.id !== editando.id)));
+        setEditando(null);
+        setFechaModo('hoy');
+        setForm({ monto: '', categoria: '', descripcion: '', fecha: hoy, sale_de_caja: false });
+        notificar(`Gasto de ${dinero(monto)} actualizado.`, 'success');
+        if (!enMes) setMes(mesDe(form.fecha));
+        return;
+      }
+
       let guardado = { ...fila, id: generarUUID(), creado_en: new Date().toISOString() };
-      if (!esModoDemo && sbClient) {
+      if (esModoDemo) {
+        agregarGastoDemo(guardado);
+      } else if (sbClient) {
         const { data, error } = await sbClient.from('gastos').insert([fila]).select().single();
         if (error) throw error;
         guardado = data;
       }
-      const enMes = form.fecha >= desde && form.fecha <= hasta;
       if (enMes) {
         setGastos((prev) => ordenar([guardado, ...prev]));
         setNuevoId(guardado.id);
       }
       // Se conservan categoría y fecha (se suelen anotar varios seguidos) y el foco vuelve al monto.
-      setForm((f) => ({ ...f, monto: '', descripcion: '' }));
+      setForm((f) => ({ ...f, monto: '', descripcion: '', sale_de_caja: false }));
       setRegistrado(true);
       setTimeout(() => setRegistrado(false), 1100);
       notificar(`Gasto de ${dinero(monto)} registrado.`, 'success');
@@ -164,7 +242,7 @@ export default function Gastos({ bodegaId, cajeroId, esModoDemo, notificar, onCl
       // Si se anotó en otro mes, se muestra ese mes para que el dueño lo vea.
       if (!enMes) setMes(mesDe(form.fecha));
     } catch (err) {
-      notificar(mensajeError(err, 'No se pudo registrar el gasto'), 'error');
+      notificar(mensajeError(err, editando ? 'No se pudo actualizar el gasto' : 'No se pudo registrar el gasto'), 'error');
     } finally {
       setGuardando(false);
     }
@@ -172,7 +250,9 @@ export default function Gastos({ bodegaId, cajeroId, esModoDemo, notificar, onCl
 
   const borrar = async (g) => {
     try {
-      if (!esModoDemo && sbClient) {
+      if (esModoDemo) {
+        eliminarGastoDemo(g.id);
+      } else if (sbClient) {
         const { error } = await sbClient.from('gastos').delete().eq('id', g.id).eq('bodega_id', bodegaId);
         if (error) throw error;
       }
@@ -326,18 +406,41 @@ export default function Gastos({ bodegaId, cajeroId, esModoDemo, notificar, onCl
               </div>
             </div>
 
+            {(turnoActivo || editando?.sale_de_caja) && (
+              <label className="flex items-center gap-2.5 rounded-[14px] bg-white px-3.5 py-2.5 text-[12.5px] font-semibold text-[#2d284b] cursor-pointer select-none border border-[#eef1fd]">
+                <input
+                  type="checkbox"
+                  checked={Boolean(form.sale_de_caja)}
+                  onChange={(e) => setForm((f) => ({ ...f, sale_de_caja: e.target.checked }))}
+                  className="w-4 h-4 accent-[#5b4bd6] rounded"
+                />
+                <span className="flex-1">Salió del efectivo de la caja actual</span>
+                <span className="text-[11px] font-normal text-[#8f8cb0]">Se resta al cerrar turno</span>
+              </label>
+            )}
+
+            {editando && (
+              <div className="flex items-center justify-between gap-2 rounded-[14px] bg-amber-50 border border-amber-200 px-3 py-2 text-xs font-semibold text-amber-800">
+                <span>Editando gasto</span>
+                <button type="button" onClick={cancelarEdicion} className="underline font-bold">Cancelar</button>
+              </div>
+            )}
+
             <button type="submit" disabled={!puedeGuardar} className="gst-press kz-pri w-full h-12 text-[14px] font-bold inline-flex items-center justify-center gap-2">
-              <i className="fa-solid fa-check text-[12px]"></i>{guardando ? 'Guardando...' : registrado ? 'Registrado' : 'Registrar gasto'}
+              <i className="fa-solid fa-check text-[12px]"></i>{guardando ? 'Guardando...' : editando ? 'Guardar cambios' : registrado ? 'Registrado' : 'Registrar gasto'}
             </button>
           </form>
 
           <section className="rounded-[20px] border border-[#dde4fa] p-4">
             <h4 className="text-[13px] font-bold text-[#2d284b]">Cuánto te queda · {nombreMes}</h4>
             {utilidad == null ? (
-              <p className="text-xs text-[#8f8cb0] mt-2">{esModoDemo ? 'En el modo demo no se calcula con tus ventas reales.' : 'No se pudo calcular la utilidad de este mes.'}</p>
+              <p className="text-xs text-[#8f8cb0] mt-2">No se pudo calcular la utilidad de este mes.</p>
             ) : (
               <>
                 <dl className="mt-3 space-y-2 text-[13px]">
+                  {ventaTotal != null && (
+                    <div className="flex justify-between gap-3"><dt className="text-[#6b6890]">Ventas del mes</dt><dd className="font-semibold tabular-nums text-[#2d284b]">{dinero(ventaTotal)}</dd></div>
+                  )}
                   <div className="flex justify-between gap-3"><dt className="text-[#6b6890]">Utilidad de ventas</dt><dd className="font-semibold tabular-nums text-[#2d284b]">{dinero(utilidad)}</dd></div>
                   <div className="flex justify-between gap-3"><dt className="text-[#6b6890]">Gastos</dt><dd key={total} className="gst-bump font-semibold tabular-nums text-[#c0262d]">− {dinero(total)}</dd></div>
                   <div className="flex justify-between gap-3 pt-2.5 border-t border-[#dde4fa]">
@@ -411,7 +514,10 @@ export default function Gastos({ bodegaId, cajeroId, esModoDemo, notificar, onCl
                             <div>
                               <div className="gst-fila flex items-center gap-3 px-3.5 py-2.5 bg-white">
                                 <div className="flex-1 min-w-0">
-                                  <b className="block text-[13.5px] text-[#2d284b] truncate">{g.categoria === 'Otros' && g.descripcion ? g.descripcion : g.categoria}</b>
+                                  <div className="flex items-center gap-1.5 min-w-0">
+                                    <b className="text-[13.5px] text-[#2d284b] truncate">{g.categoria === 'Otros' && g.descripcion ? g.descripcion : g.categoria}</b>
+                                    {g.sale_de_caja && <span className="text-[10px] font-bold rounded-full px-2 py-0.5 bg-[#ebf0ff] text-[#5b4bd6] shrink-0">De caja</span>}
+                                  </div>
                                   {g.descripcion && g.categoria !== 'Otros' && <span className="block text-xs text-[#8f8cb0] truncate">{g.descripcion}</span>}
                                   {g.categoria === 'Otros' && g.descripcion && <span className="block text-xs text-[#8f8cb0]">Otros</span>}
                                 </div>
@@ -422,9 +528,14 @@ export default function Gastos({ bodegaId, cajeroId, esModoDemo, notificar, onCl
                                     <button type="button" onClick={() => setBorrando(null)} className="gst-press h-8 px-3 rounded-full bg-[#f3f5ff] text-[#6b6890] text-xs font-bold">No</button>
                                   </span>
                                 ) : (
-                                  <button type="button" onClick={() => setBorrando(g.id)} aria-label={`Eliminar gasto de ${g.categoria}`} className="gst-press w-8 h-8 rounded-full text-[#b3b0cc] hover:bg-[#f3f5ff] hover:text-[#c0262d] grid place-items-center shrink-0">
-                                    <i className="fa-regular fa-trash-can text-[13px]"></i>
-                                  </button>
+                                  <span className="flex items-center gap-0.5 shrink-0">
+                                    <button type="button" onClick={() => empezarEdicion(g)} aria-label={`Editar gasto de ${g.categoria}`} className="gst-press w-8 h-8 rounded-full text-[#b3b0cc] hover:bg-[#f3f5ff] hover:text-[#5b4bd6] grid place-items-center shrink-0">
+                                      <i className="fa-solid fa-pen text-[12px]"></i>
+                                    </button>
+                                    <button type="button" onClick={() => setBorrando(g.id)} aria-label={`Eliminar gasto de ${g.categoria}`} className="gst-press w-8 h-8 rounded-full text-[#b3b0cc] hover:bg-[#f3f5ff] hover:text-[#c0262d] grid place-items-center shrink-0">
+                                      <i className="fa-regular fa-trash-can text-[13px]"></i>
+                                    </button>
+                                  </span>
                                 )}
                               </div>
                             </div>

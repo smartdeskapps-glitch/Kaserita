@@ -101,8 +101,8 @@ export default function DashboardVentas({
             <div className="flex-1 overflow-y-auto max-md:flex-none max-md:overflow-visible hide-scrollbar px-5 md:px-7 pb-7 pt-1 space-y-4">
             {cargandoDashboard ? (
               <p className="text-xs text-center py-10 text-stone-600">Calculando estadísticas...</p>
-            ) : dashStats.numVentas === 0 ? (
-              <p className="text-xs text-center py-10 text-stone-500">No hay ventas registradas en ese rango.</p>
+            ) : dashStats.numVentas === 0 && dashStats.totalGastos === 0 ? (
+              <p className="text-xs text-center py-10 text-stone-500">No hay ventas ni gastos registrados en ese rango.</p>
             ) : (
               <>
                 <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
@@ -188,21 +188,40 @@ export default function DashboardVentas({
                       ))}
                     </div>
 
-                    {dashStats.hayGastos && dashStats.totalGastos > 0 && (
+                    {dashStats.hayGastos && (
                       <section className="dsh-card p-5 max-lg:order-2">
                         <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
                           <div className="min-w-0">
-                            <h4 className="text-xs font-medium text-[#6b6890]">Lo que te queda</h4>
-                            <p className="text-[11px] text-[#8f8cb0] mt-0.5">Utilidad de ventas menos gastos del período</p>
+                            <h4 className="text-xs font-medium text-[#6b6890]">Lo que te queda (Ventas vs Gastos)</h4>
+                            <p className="text-[11px] text-[#8f8cb0] mt-0.5">Utilidad de ventas menos gastos operativos del período</p>
                             <p className={`mt-2 text-[28px] font-normal tracking-tight tabular-nums leading-none ${dashStats.utilidadNeta >= 0 ? 'text-[#0f7b4a]' : 'text-rose-600'}`}>
                               <small className="text-base font-light text-[#8f8cb0] mr-1">S/</small>{formatoSoles(dashStats.utilidadNeta)}
                             </p>
                           </div>
-                          <dl className="flex gap-6 text-[13px] tabular-nums">
+                          <dl className="flex flex-wrap gap-x-5 gap-y-2 text-[13px] tabular-nums">
+                            <div><dt className="text-[11px] text-[#6b6890]">Ventas</dt><dd className="font-semibold text-[#2D284B]">S/ {formatoSoles(dashStats.totalVenta)}</dd></div>
                             <div><dt className="text-[11px] text-[#6b6890]">Utilidad</dt><dd className="font-semibold text-[#2D284B]">S/ {formatoSoles(dashStats.totalUtilidad)}</dd></div>
-                            <div><dt className="text-[11px] text-[#6b6890]">Gastos</dt><dd className="font-semibold text-rose-600">− S/ {formatoSoles(dashStats.totalGastos)}</dd></div>
+                            <div><dt className="text-[11px] text-[#6b6890]">Gastos ({dashStats.numGastos})</dt><dd className="font-semibold text-rose-600">− S/ {formatoSoles(dashStats.totalGastos)}</dd></div>
                           </dl>
                         </div>
+                        {dashStats.gastosPorCategoria.length > 0 && (
+                          <div className="mt-4 pt-3.5 border-t border-[#dde4fa] space-y-2">
+                            <p className="text-[11px] font-medium text-[#6b6890]">Gastos por categoría</p>
+                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-5 gap-y-2">
+                              {dashStats.gastosPorCategoria.map((c) => (
+                                <div key={c.categoria} className="text-xs">
+                                  <div className="flex justify-between gap-2 mb-1">
+                                    <span className="font-medium text-[#2D284B] truncate">{c.categoria}</span>
+                                    <span className="font-semibold text-[#2D284B] tabular-nums whitespace-nowrap">S/ {formatoSoles(c.total)} <span className="text-[10.5px] font-normal text-[#8f8cb0]">({c.pct.toFixed(0)}%)</span></span>
+                                  </div>
+                                  <div className="h-1.5 rounded-full bg-[#e6ebfb] overflow-hidden">
+                                    <div className="h-full rounded-full bg-rose-400" style={{ width: `${Math.min(100, c.pct)}%` }}></div>
+                                  </div>
+                                </div>
+                              ))}
+                            </div>
+                          </div>
+                        )}
                       </section>
                     )}
 
