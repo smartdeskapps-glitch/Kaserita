@@ -1,6 +1,7 @@
 import React from 'react';
 import { normalizarBusqueda as norm } from './lib/busqueda.js';
 import { dinero } from './lib/dinero.js';
+import { filtrarHistorialEntradas, unidadesParaStock } from './lib/entradas.js';
 import VentanaModulo from './VentanaModulo.jsx';
 import { FotoProducto } from './PanelAdminCompartido.jsx';
 
@@ -9,23 +10,33 @@ import { FotoProducto } from './PanelAdminCompartido.jsx';
 export default function EntradaMercaderia({
   abrirProductoNuevoEntrada,
   agregarItemEntradaMercaderia,
+  anularEntrada,
+  anulandoCompraId,
   buscarProductoPorCodigo,
   busquedaCompra,
+  busquedaHistorial,
   cambiarTipoEntrada,
+  cambiarVistaEntrada,
+  cancelarEdicionEntrada,
+  cargandoHistorial,
   categoriasDB,
   cerrarModalEntradaMercaderia,
   compraCabecera,
   compraItemTemp,
   compraItems,
   crearProductoInlineCompra,
+  editandoCompra,
   editarLineaEntrada,
   elegirProductoEntrada,
   entradaRegistrada,
+  estadoHistorial,
   filtroCompra,
   guardandoEntrada,
   guardandoProductoInlineCompra,
   guardarEntradaMercaderia,
+  historialEntradas,
   idsNuevosCompra,
+  iniciarEdicionEntrada,
   modalEntradaMercaderia,
   nuevoProductoInlineCompra,
   pedirCerrarEntrada,
@@ -34,15 +45,18 @@ export default function EntradaMercaderia({
   quitarItemEntradaMercaderia,
   resaltadoCompra,
   setBusquedaCompra,
+  setBusquedaHistorial,
   setCompraCabecera,
   setCompraItemTemp,
   setEntradaRegistrada,
+  setEstadoHistorial,
   setFiltroCompra,
   setMetodoForzado,
   setModalEscaner,
   setModoEscaner,
   setNuevoProductoInlineCompra,
   setResaltadoCompra,
+  vistaEntrada,
 }) {
   return (
     <>
@@ -317,8 +331,15 @@ export default function EntradaMercaderia({
                       ) : (
                         <div className="grid grid-cols-[minmax(0,1fr)] gap-2">
                           {compraItems.map((it, idx) => {
-                            const p = productos.find((x) => x.id === it.productoId);
-                            if (!p) return null;
+                            const p = productos.find((x) => x.id === it.productoId) || {
+                              id: it.productoId,
+                              descripcion: it.descripcion,
+                              unidad: 'UND',
+                              stock_actual: null,
+                              precio_costo: it.costoUnitario,
+                              precio_venta: 0,
+                              unidades_por_pack: it.unidadesPorPack || 1,
+                            };
                             const c = calc(p, it.esPack, it.cantidad, it.costoIngresado);
                             const av = avisosDe(c);
                             const invalida = !(it.cantidad > 0) || !(it.costoIngresado > 0);
@@ -368,11 +389,25 @@ export default function EntradaMercaderia({
                 );
 
                 const fin = entradaRegistrada;
+                const historialPorEstado = (historialEntradas || []).filter((c) => {
+                  if (estadoHistorial === 'activas') return !c.anulada;
+                  if (estadoHistorial === 'anuladas') return Boolean(c.anulada);
+                  return true;
+                });
+                const historialFiltrado = filtrarHistorialEntradas(historialPorEstado, busquedaHistorial);
+                const fmtFecha = (iso) => {
+                  if (!iso) return '—';
+                  try {
+                    return new Date(iso).toLocaleString('es-PE', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+                  } catch {
+                    return iso;
+                  }
+                };
                 return (
                   <VentanaModulo
                     icono="fa-truck-ramp-box"
                     titulo="Entrada de mercadería"
-                    subtitulo="Anota lo que te dejó el proveedor. El stock y el costo se actualizan al confirmar."
+                    subtitulo="Anota lo que te dejó el proveedor o revisa, edita y anula entradas anteriores."
                     onClose={fin ? cerrarModalEntradaMercaderia : pedirCerrarEntrada}
                     ancho="max-w-4xl"
                     alto="h-[95dvh] max-h-[800px]"
@@ -380,11 +415,33 @@ export default function EntradaMercaderia({
                     flotante
                   >
                     <div className="flex-1 min-h-0 flex flex-col bg-[#f6f8ff]">
+                      {!fin && (
+                        <div className="shrink-0 px-3.5 sm:px-5 pt-3 flex items-center justify-between gap-3 flex-wrap">
+                          <div className="grid grid-cols-2 bg-[#eef1fb] rounded-[14px] p-1 gap-1 w-full sm:w-auto sm:min-w-[280px]">
+                            <button type="button" onClick={() => cambiarVistaEntrada('nueva')} className={segClase(vistaEntrada === 'nueva')}>
+                              <i className={`fa-solid ${editandoCompra ? 'fa-pen' : 'fa-plus'} text-[11px] mr-1.5`}></i>
+                              {editandoCompra ? 'Editando entrada' : 'Nueva entrada'}
+                            </button>
+                            <button type="button" onClick={() => cambiarVistaEntrada('historial')} className={segClase(vistaEntrada === 'historial')}>
+                              <i className="fa-solid fa-clock-rotate-left text-[11px] mr-1.5"></i>
+                              Historial
+                            </button>
+                          </div>
+                          {vistaEntrada === 'nueva' && editandoCompra && (
+                            <div className="flex items-center gap-2 bg-amber-50 border border-amber-200 text-amber-800 rounded-xl px-3 py-1.5 text-xs font-semibold">
+                              <i className="fa-solid fa-pen-to-square"></i>
+                              <span>Editando <b>{editandoCompra.nro_factura || 'entrada'}</b></span>
+                              <button type="button" onClick={cancelarEdicionEntrada} className="ml-1 underline hover:text-amber-950 font-bold">Cancelar edición</button>
+                            </div>
+                          )}
+                        </div>
+                      )}
+
                       {fin ? (
                         <div className="flex-1 overflow-y-auto grid place-items-center p-5">
                           <div className="text-center max-w-md w-full">
                             <div className="w-[84px] h-[84px] rounded-full bg-emerald-50 text-emerald-600 grid place-items-center text-4xl mx-auto mb-3.5"><i className="fa-solid fa-check"></i></div>
-                            <h4 className="text-[22px] font-extrabold text-stone-900 tracking-tight">Entrada registrada</h4>
+                            <h4 className="text-[22px] font-extrabold text-stone-900 tracking-tight">{fin.editada ? 'Entrada actualizada' : 'Entrada registrada'}</h4>
                             <p className="text-[13.5px] text-stone-500 mt-1 mb-4">El stock y los costos ya están al día.</p>
                             <div className="bg-white border border-stone-100 rounded-[20px] px-4 py-1.5 text-left mb-4 divide-y divide-dashed divide-stone-200">
                               <div className="flex justify-between gap-3 py-2.5 text-[13px]"><span className="text-stone-500">Proveedor</span><b className="text-right">{fin.proveedor || 'Sin proveedor'}</b></div>
@@ -399,9 +456,113 @@ export default function EntradaMercaderia({
                               </div>
                             </details>
                             <div className="flex gap-2 justify-center flex-wrap">
-                              <button type="button" onClick={() => setEntradaRegistrada(null)} className="h-[46px] px-5 rounded-[14px] bg-[#ebf0ff] hover:bg-[#dde4fa] text-[#2d284b] font-bold text-[13.5px] inline-flex items-center gap-2"><i className="fa-solid fa-plus text-xs"></i> Registrar otra entrada</button>
+                              <button type="button" onClick={() => { setEntradaRegistrada(null); cambiarVistaEntrada('historial'); }} className="h-[46px] px-5 rounded-[14px] bg-[#ebf0ff] hover:bg-[#dde4fa] text-[#2d284b] font-bold text-[13.5px] inline-flex items-center gap-2"><i className="fa-solid fa-clock-rotate-left text-xs"></i> Ver historial</button>
+                              <button type="button" onClick={() => setEntradaRegistrada(null)} className="h-[46px] px-5 rounded-[14px] bg-[#ebf0ff] hover:bg-[#dde4fa] text-[#2d284b] font-bold text-[13.5px] inline-flex items-center gap-2"><i className="fa-solid fa-plus text-xs"></i> Registrar otra</button>
                               <button type="button" onClick={cerrarModalEntradaMercaderia} className="h-[46px] px-6 rounded-[14px] bg-[#5b4bd6] hover:bg-[#473bb5] text-white font-bold text-[13.5px] shadow-lg shadow-[#5b4bd6]/30">Listo</button>
                             </div>
+                          </div>
+                        </div>
+                      ) : vistaEntrada === 'historial' ? (
+                        <div className="flex-1 min-h-0 flex flex-col p-3.5 sm:p-5 gap-3">
+                          <div className="flex flex-col sm:flex-row gap-2.5 sm:items-center justify-between">
+                            <div className="relative flex-1">
+                              <i className="fa-solid fa-magnifying-glass absolute left-4 top-1/2 -translate-y-1/2 text-stone-300 text-sm pointer-events-none"></i>
+                              <input
+                                type="text"
+                                autoComplete="off"
+                                placeholder="Buscar por proveedor, comprobante o producto…"
+                                value={busquedaHistorial}
+                                onChange={(e) => setBusquedaHistorial(e.target.value)}
+                                className="w-full h-11 bg-white border-[1.5px] border-stone-200 rounded-2xl pl-10 pr-4 text-sm text-stone-900 placeholder:text-stone-400 outline-none focus:border-[#5b4bd6] focus:ring-4 focus:ring-[#5b4bd6]/15 transition"
+                              />
+                            </div>
+                            <div className="flex gap-1.5 flex-wrap">
+                              <button type="button" onClick={() => setEstadoHistorial('todas')} className={chipClase(estadoHistorial === 'todas')}>Todas</button>
+                              <button type="button" onClick={() => setEstadoHistorial('activas')} className={chipClase(estadoHistorial === 'activas')}>Activas</button>
+                              <button type="button" onClick={() => setEstadoHistorial('anuladas')} className={chipClase(estadoHistorial === 'anuladas')}>Anuladas</button>
+                            </div>
+                          </div>
+
+                          <div className="flex-1 min-h-0 overflow-y-auto space-y-2.5 pr-0.5">
+                            {cargandoHistorial ? (
+                              <div className="text-center py-12 text-stone-500 text-sm">Cargando historial de entradas…</div>
+                            ) : historialFiltrado.length === 0 ? (
+                              <div className="bg-white border border-stone-100 rounded-[22px] p-8 text-center text-stone-500 text-sm">
+                                <div className="w-14 h-14 rounded-2xl bg-[#ebf0ff] text-[#5b4bd6] grid place-items-center text-2xl mx-auto mb-3"><i className="fa-solid fa-truck-ramp-box"></i></div>
+                                <b className="block text-stone-900 text-base mb-1">No hay entradas para mostrar</b>
+                                {busquedaHistorial.trim() ? 'Prueba con otro proveedor, comprobante o producto.' : 'Cuando registres una entrada de mercadería aparecerá aquí.'}
+                              </div>
+                            ) : (
+                              historialFiltrado.map((c) => {
+                                const detalles = c.compras_detalle || [];
+                                const totalUnidades = detalles.reduce((a, d) => a + unidadesParaStock(d), 0);
+                                const anulandoEsta = anulandoCompraId === c.id;
+                                return (
+                                  <div key={c.id} className={`bg-white border rounded-[20px] p-4 shadow-sm ${c.anulada ? 'border-rose-200/80 bg-rose-50/20' : 'border-stone-100'}`}>
+                                    <div className="flex items-start justify-between gap-3 flex-wrap">
+                                      <div className="min-w-0">
+                                        <div className="flex items-center gap-2 flex-wrap">
+                                          <span className="text-[14.5px] font-extrabold text-stone-900">{c.nro_factura || 'Sin comprobante'}</span>
+                                          {c.anulada
+                                            ? <span className="text-[11px] font-bold rounded-full px-2.5 py-0.5 bg-rose-50 text-rose-600">Anulada</span>
+                                            : <span className="text-[11px] font-bold rounded-full px-2.5 py-0.5 bg-emerald-50 text-emerald-700">Activa</span>}
+                                          {!c.anulada && c.actualizada_en && (
+                                            <span className="text-[11px] font-bold rounded-full px-2.5 py-0.5 bg-[#ebf0ff] text-[#2d284b]">Editada</span>
+                                          )}
+                                        </div>
+                                        <p className="text-xs text-stone-500 mt-0.5">
+                                          {c.proveedor_nombre || 'Sin proveedor'} · {fmtFecha(c.fecha_registro)} · {detalles.length} producto{detalles.length === 1 ? '' : 's'} ({Math.round(totalUnidades * 100) / 100} und)
+                                        </p>
+                                      </div>
+                                      <div className="flex items-center gap-2 ml-auto">
+                                        <strong className={`text-lg font-extrabold tracking-tight ${c.anulada ? 'text-stone-400 line-through' : 'text-[#2d284b]'}`}>{dinero(c.total)}</strong>
+                                        {!c.anulada && (
+                                          <>
+                                            <button
+                                              type="button"
+                                              onClick={() => iniciarEdicionEntrada(c)}
+                                              className="h-9 px-3 rounded-xl border border-[#d2d9f5] bg-[#ebf0ff] hover:bg-[#dde4fa] text-[#2d284b] text-xs font-bold inline-flex items-center gap-1.5 transition"
+                                            >
+                                              <i className="fa-solid fa-pen text-[11px]"></i> Editar
+                                            </button>
+                                            <button
+                                              type="button"
+                                              disabled={anulandoEsta}
+                                              onClick={() => anularEntrada(c)}
+                                              className="h-9 px-3 rounded-xl border border-rose-200 bg-rose-50 hover:bg-rose-100 disabled:opacity-50 text-rose-600 text-xs font-bold inline-flex items-center gap-1.5 transition"
+                                            >
+                                              <i className="fa-solid fa-ban text-[11px]"></i> {anulandoEsta ? 'Anulando…' : 'Anular'}
+                                            </button>
+                                          </>
+                                        )}
+                                      </div>
+                                    </div>
+                                    {detalles.length > 0 && (
+                                      <details className="mt-2.5">
+                                        <summary className="cursor-pointer text-xs font-bold text-[#5b4bd6] select-none">Ver detalle de productos ({detalles.length})</summary>
+                                        <div className="mt-2 rounded-2xl bg-[#f8faff] border border-stone-100 px-3 py-1 divide-y divide-dashed divide-stone-200">
+                                          {detalles.map((d, idx) => {
+                                            const uStock = unidadesParaStock(d);
+                                            const esPack = Boolean(d.es_pack || (uStock > Number(d.cantidad)));
+                                            return (
+                                              <div key={d.id || idx} className="flex items-center justify-between gap-3 py-2 text-xs">
+                                                <div className="min-w-0">
+                                                  <span className="font-bold text-stone-800 block truncate">{d.descripcion || d.productos?.descripcion || 'Producto'}</span>
+                                                  <span className="text-stone-500">
+                                                    {d.cantidad} {esPack ? `packs (${uStock} und)` : (d.productos?.unidad === 'KG' ? 'kg' : 'und')} · {dinero(d.costo_unitario)} /und
+                                                  </span>
+                                                </div>
+                                                <b className="text-stone-900 whitespace-nowrap">{dinero(d.subtotal)}</b>
+                                              </div>
+                                            );
+                                          })}
+                                        </div>
+                                      </details>
+                                    )}
+                                  </div>
+                                );
+                              })
+                            )}
                           </div>
                         </div>
                       ) : (
@@ -411,11 +572,11 @@ export default function EntradaMercaderia({
                             <div id="entrada-lista" className={`${claveBloque} min-w-0`}>{panelEntrada}</div>
                           </div>
                           <div className="shrink-0 bg-white border-t border-stone-100 px-4 sm:px-5 py-3 flex items-center gap-2.5 shadow-[0_-8px_24px_-14px_rgba(40,10,90,0.18)]">
-                            <button type="button" onClick={pedirCerrarEntrada} className="h-[46px] px-4 sm:px-5 rounded-[14px] text-stone-500 hover:text-stone-800 hover:bg-stone-100 font-bold text-[13.5px]">Cancelar</button>
+                            <button type="button" onClick={editandoCompra ? cancelarEdicionEntrada : pedirCerrarEntrada} className="h-[46px] px-4 sm:px-5 rounded-[14px] text-stone-500 hover:text-stone-800 hover:bg-stone-100 font-bold text-[13.5px]">{editandoCompra ? 'Cancelar edición' : 'Cancelar'}</button>
                             <span className="flex-1"></span>
                             <span className={`hidden md:flex items-center text-xs ${nLineas ? 'text-[#2d284b] font-semibold' : 'text-stone-500'}`}>{nLineas ? `${nLineas} producto${nLineas > 1 ? 's' : ''} · ${dinero(totalCompra)}` : 'Añade al menos un producto para confirmar'}</span>
                             <button type="button" onClick={guardarEntradaMercaderia} disabled={!nLineas || lineaInvalida || guardandoEntrada} className="h-[46px] px-4 sm:px-5 rounded-[14px] bg-[#5b4bd6] hover:bg-[#473bb5] disabled:bg-[#d5dbef] disabled:shadow-none disabled:cursor-not-allowed text-white font-bold text-[13.5px] shadow-lg shadow-[#5b4bd6]/30 inline-flex items-center justify-center gap-2 transition">
-                              <i className="fa-solid fa-check text-xs"></i><span>{guardandoEntrada ? 'Guardando...' : <>Confirmar<span className="hidden sm:inline"> entrada</span>{nLineas ? ` · ${dinero(totalCompra)}` : ''}</>}</span>
+                              <i className="fa-solid fa-check text-xs"></i><span>{guardandoEntrada ? 'Guardando...' : <>{editandoCompra ? 'Guardar cambios' : <>Confirmar<span className="hidden sm:inline"> entrada</span></>}{nLineas ? ` · ${dinero(totalCompra)}` : ''}</>}</span>
                             </button>
                           </div>
                         </>

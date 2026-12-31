@@ -19,7 +19,7 @@
 --
 -- Parámetros:
 --   p_compra: { cajero_id, proveedor_nombre, nro_factura, total }
---   p_items : [ { producto_id, cantidad, costo_unitario, subtotal, unidades_stock } ]
+--   p_items : [ { producto_id, cantidad, costo_unitario, subtotal, unidades_stock, es_pack } ]
 --             unidades_stock = lo que se suma al stock (unidades base; con
 --             packs puede ser distinto de cantidad).
 -- Devuelve: { compra_id, lineas }
@@ -67,13 +67,22 @@ begin
   )
   returning id into v_compra_id;
 
-  insert into compras_detalle (compra_id, bodega_id, producto_id, cantidad, costo_unitario, subtotal)
+  insert into compras_detalle (
+    compra_id, bodega_id, producto_id, cantidad, costo_unitario, subtotal,
+    unidades_stock, es_pack, costo_anterior
+  )
   select v_compra_id, v_bodega,
          (it->>'producto_id')::uuid,
          (it->>'cantidad')::numeric,
          (it->>'costo_unitario')::numeric,
-         coalesce((it->>'subtotal')::numeric, (it->>'cantidad')::numeric * (it->>'costo_unitario')::numeric)
-  from jsonb_array_elements(p_items) it;
+         coalesce((it->>'subtotal')::numeric, (it->>'cantidad')::numeric * (it->>'costo_unitario')::numeric),
+         (it->>'unidades_stock')::numeric,
+         coalesce((it->>'es_pack')::boolean, false),
+         p.precio_costo
+  from jsonb_array_elements(p_items) it
+  left join public.productos p
+    on p.id = (it->>'producto_id')::uuid
+   and p.bodega_id = v_bodega;
   get diagnostics v_lineas = row_count;
 
   -- Stock y costo por producto. Si un producto aparece en dos líneas se suman

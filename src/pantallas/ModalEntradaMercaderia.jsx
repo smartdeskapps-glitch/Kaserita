@@ -31,23 +31,33 @@ export default function ModalEntradaMercaderia({
       <EntradaMercaderia
         abrirProductoNuevoEntrada={e.abrirProductoNuevoEntrada}
         agregarItemEntradaMercaderia={e.agregarItemEntradaMercaderia}
+        anularEntrada={e.anularEntrada}
+        anulandoCompraId={e.anulandoCompraId}
         buscarProductoPorCodigo={buscarProductoPorCodigo}
         busquedaCompra={e.busquedaCompra}
+        busquedaHistorial={e.busquedaHistorial}
         cambiarTipoEntrada={e.cambiarTipoEntrada}
+        cambiarVistaEntrada={e.cambiarVistaEntrada}
+        cancelarEdicionEntrada={e.cancelarEdicionEntrada}
+        cargandoHistorial={e.cargandoHistorial}
         categoriasDB={categoriasDB}
         cerrarModalEntradaMercaderia={e.cerrarModalEntradaMercaderia}
         compraCabecera={e.compraCabecera}
         compraItemTemp={e.compraItemTemp}
         compraItems={e.compraItems}
         crearProductoInlineCompra={e.crearProductoInlineCompra}
+        editandoCompra={e.editandoCompra}
         editarLineaEntrada={e.editarLineaEntrada}
         elegirProductoEntrada={e.elegirProductoEntrada}
         entradaRegistrada={e.entradaRegistrada}
+        estadoHistorial={e.estadoHistorial}
         filtroCompra={e.filtroCompra}
         guardandoEntrada={e.guardandoEntrada}
         guardandoProductoInlineCompra={e.guardandoProductoInlineCompra}
         guardarEntradaMercaderia={e.guardarEntradaMercaderia}
+        historialEntradas={e.historialEntradas}
         idsNuevosCompra={e.idsNuevosCompra}
+        iniciarEdicionEntrada={e.iniciarEdicionEntrada}
         modalEntradaMercaderia
         nuevoProductoInlineCompra={e.nuevoProductoInlineCompra}
         pedirCerrarEntrada={e.pedirCerrarEntrada}
@@ -56,15 +66,18 @@ export default function ModalEntradaMercaderia({
         quitarItemEntradaMercaderia={e.quitarItemEntradaMercaderia}
         resaltadoCompra={e.resaltadoCompra}
         setBusquedaCompra={e.setBusquedaCompra}
+        setBusquedaHistorial={e.setBusquedaHistorial}
         setCompraCabecera={e.setCompraCabecera}
         setCompraItemTemp={e.setCompraItemTemp}
         setEntradaRegistrada={e.setEntradaRegistrada}
+        setEstadoHistorial={e.setEstadoHistorial}
         setFiltroCompra={e.setFiltroCompra}
         setMetodoForzado={setMetodoForzado}
         setModalEscaner={setModalEscaner}
         setModoEscaner={setModoEscaner}
         setNuevoProductoInlineCompra={e.setNuevoProductoInlineCompra}
         setResaltadoCompra={e.setResaltadoCompra}
+        vistaEntrada={e.vistaEntrada}
       />
     </Suspense>
   );
